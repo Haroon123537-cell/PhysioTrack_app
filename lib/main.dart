@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+//import 'package:physiotrack_app/button_test_screen.dart';
+//import 'package:physiotrack_app/card_style_testing.dart';
+//import 'package:physiotrack_app/core/space_testing.dart';
+import 'package:physiotrack_app/core/theme/app_theme.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Screens/patient_home_screen.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Data%20Layer/Data%20Sources/firebase_auth_datasource.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Data%20Layer/Data%20Sources/firestore_user_profile.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Data%20Layer/Repositories/auth_repository_impl.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/check_email.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/get_user_data.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/login_user.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/logout_user.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/pass_reset.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/register_user.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/send_verify_link.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/forget_password_screen.dart';
+//import 'package:physiotrack_app/dimension_test.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/login_screen.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/registration_screen.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/State%20Management/auth_provider.dart';
+import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/patient_details_screen.dart';
+import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/physio_dashboard_screen.dart';
+import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/patient_profile_screen.dart';
+import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/physio_profile_screen.dart';
+import 'package:physiotrack_app/features/Recovery%20analytics%20&%20PDF%20tools/Presentation%20Layer/Screen/patient_progress_screen.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/assign_new_plan_screen.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/edit_plan_screen.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/patient_plan_screen.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/plan_screen.dart';
+import 'package:provider/provider.dart';
+//import 'package:physiotrack_app/icon_test_screen.dart';
+//import 'package:physiotrack_app/input_field_test_screen.dart';
+//import 'package:physiotrack_app/text_typography.dart';
+
+import 'firebase_options.dart';
+
+import 'package:physiotrack_app/splash_screen.dart' show SplashScreen;
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  final authRepository = AuthRepositoryImpl(
+    authDataSource: FirebaseAuthDataSource(),
+    firestoreDataSource: FirestoreUserDataSource(),
+  );
+
+  final getCurrentUser = GetCurrentUser(authRepository);
+  final loginUser = LoginUser(authRepository);
+  final registerUser = RegisterUser(authRepository);
+  final logoutUser = LogoutUser(authRepository);
+  final checkEmailVerification = CheckEmail(authRepository);
+  final sendEmailVerification = SendVerifyLink(authRepository);
+  final sendPasswordReset = PassReset(authRepository);
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AuthProvider>(
+          create: (context) => AuthProvider(
+            registerUser: registerUser,
+            loginUser: loginUser,
+            logoutUser: logoutUser,
+            getCurrentUser: getCurrentUser,
+            checkEmailVerification: checkEmailVerification,
+            sendEmailVerification: sendEmailVerification,
+            sendPasswordReset: sendPasswordReset,
+          ),
+        ),
+      ],
+      child: const MyApp(),
+    ),
+  );
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Flutter Demo',
+      theme: AppTheme.lightTheme,
+
+      initialRoute: '/login',
+      routes: {
+        '/test_patient_home_screen': (context) => const TestPatientHomeScreen(),
+        '/forget_pass': (context) => const ForgetPasswordScreen(),
+        '/patient_detail': (context) => const PatientDetailsScreen(),
+        '/physio_dashboard': (context) => const PhysioDashboardScreen(),
+        '/patient_profile': (context) => const PatientProfileScreen(),
+        '/phsio_profile': (context) => const PhysioProfileScreen(),
+        '/patient_progress': (context) => const PatientProgressScreen(),
+        //'/patient_home_screen': (context) => const PatientHomeScreen(),
+        'edit_plan': (context) => const EditPlanScreen(),
+        '/assign_plan': (context) => const AssignNewPlanScreen(),
+        '/patient_plan_screen': (context) => const PatientPlanScreen(),
+        '/plan_screen': (context) => const PlanScreen(),
+
+        //'/icontest': (context) => IconDimensionsTestScreen(),
+        //'/inputtestscreen': (context) => InputThemeTestScreen(),
+        //'/button_test': (context) => ButtonThemeTestScreen(),
+        //'/dimension': (context) => const DimensionsTestScreen(),
+        //'/texttesting': (context) => const TypographyTestScreen(),
+        //'/spacetesting': (context) => const SpacingTestScreen(),
+        //'/cardtheme': (context) => const CardThemeTestScreen(),
+        '/splash': (context) => const SplashScreen(),
+        '/login': (context) => const LoginScreen(),
+        '/register': (context) => const RegistrationScreen(),
+      },
+    );
+  }
+}

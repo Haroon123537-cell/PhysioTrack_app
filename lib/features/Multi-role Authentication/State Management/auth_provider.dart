@@ -1,0 +1,237 @@
+import 'package:flutter/foundation.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Entities/user.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/check_email.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/get_user_data.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/send_verify_link.dart';
+
+import '../Domain Layer/Usecase/register_user.dart';
+import '../Domain Layer/Usecase/login_user.dart';
+import '../Domain Layer/Usecase/logout_user.dart';
+
+class AuthProvider extends ChangeNotifier {
+  // Use Cases
+  final RegisterUser _registerUser;
+  final LoginUser _loginUser;
+  final LogoutUser _logoutUser;
+  final GetCurrentUser _getCurrentUser;
+  final CheckEmail _checkEmailVerification;
+  final SendVerifyLink _sendEmailVerification;
+  final dynamic _sendPasswordReset;
+
+  AuthProvider({
+    required RegisterUser registerUser,
+    required LoginUser loginUser,
+    required LogoutUser logoutUser,
+    required GetCurrentUser getCurrentUser,
+    required CheckEmail checkEmailVerification,
+    required SendVerifyLink sendEmailVerification,
+    required dynamic sendPasswordReset,
+  }) : _registerUser = registerUser,
+       _loginUser = loginUser,
+       _logoutUser = logoutUser,
+       _getCurrentUser = getCurrentUser,
+       _checkEmailVerification = checkEmailVerification,
+       _sendEmailVerification = sendEmailVerification,
+       _sendPasswordReset = sendPasswordReset;
+
+  // States
+  bool isLoading = false;
+  bool isEmailVerified = false;
+
+  AppUser? currentUser;
+
+  String? errorMessage;
+  String? successMessage;
+
+  bool get isAuthenticated => currentUser != null && isEmailVerified;
+
+  // Common Helper Methods
+
+  void _setLoading(bool value) {
+    isLoading = value;
+    notifyListeners();
+  }
+
+  void _startAction() {
+    isLoading = true;
+    errorMessage = null;
+    successMessage = null;
+    notifyListeners();
+  }
+
+  String _getErrorMessage(Object error) {
+    final message = error.toString();
+
+    return message.startsWith('Exception: ') ? message.substring(11) : message;
+  }
+
+  void clearMessages() {
+    errorMessage = null;
+    successMessage = null;
+    notifyListeners();
+  }
+
+  // Handles simple operations with common loading and error handling
+  Future<bool> _runSimpleAction(
+    Future<void> Function() action,
+    String success,
+  ) async {
+    _startAction();
+
+    try {
+      await action();
+      successMessage = success;
+      return true;
+    } catch (error) {
+      errorMessage = _getErrorMessage(error);
+      return false;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  // 1. Register User
+
+  Future<bool> registerUser({
+    required String fullName,
+    required String email,
+    required String phoneNumber,
+    required String password,
+    required UserRole role,
+    String? qualification,
+    String? specialization,
+  }) async {
+    _startAction();
+
+    try {
+      currentUser = await _registerUser(
+        fullName: fullName,
+        email: email,
+        phoneNumber: phoneNumber,
+        password: password,
+        role: role,
+        qualification: qualification,
+        specialization: specialization,
+      );
+
+      isEmailVerified = false;
+
+      await _sendEmailVerification();
+
+      successMessage =
+          'Verification email has been sent to your email address.';
+
+      return true;
+    } catch (error) {
+      errorMessage = _getErrorMessage(error);
+      return false;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  // 2. Login User
+
+  Future<bool> loginUser({
+    required String email,
+    required String password,
+  }) async {
+    _startAction();
+
+    try {
+      currentUser = await _loginUser(email: email, password: password);
+
+      isEmailVerified = await _checkEmailVerification();
+
+      if (!isEmailVerified) {
+        errorMessage =
+            'Please verify your email before accessing your account.';
+        return false;
+      }
+
+      currentUser = await _getCurrentUser() ?? currentUser;
+
+      successMessage = 'Login successful.';
+      return true;
+    } catch (error) {
+      errorMessage = _getErrorMessage(error);
+      return false;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  // 3. Logout User
+
+  Future<bool> logoutUser() {
+    return _runSimpleAction(() async {
+      await _logoutUser();
+
+      currentUser = null;
+      isEmailVerified = false;
+    }, 'Logout successful.');
+  }
+
+  // 4. Send Email Verification
+
+  Future<bool> sendVerificationEmail() {
+    return _runSimpleAction(
+      _sendEmailVerification,
+      'Verification email has been sent to your email address.',
+    );
+  }
+
+  // 5. Check Email Verification
+
+  Future<bool> checkEmailVerification() async {
+    try {
+      isEmailVerified = await _checkEmailVerification();
+
+      if (isEmailVerified) {
+        currentUser = await _getCurrentUser() ?? currentUser;
+        successMessage = 'Your email has been verified.';
+      }
+
+      notifyListeners();
+      return isEmailVerified;
+    } catch (error) {
+      errorMessage = _getErrorMessage(error);
+      notifyListeners();
+      return false;
+    }
+  }
+
+  // 6. Send Password Reset Email
+
+  Future<bool> sendPasswordReset(String email) {
+    return _runSimpleAction(
+      () => _sendPasswordReset(email: email),
+      'Password reset email has been sent to your email address.',
+    );
+  }
+
+  // 7. Initialize Authentication when App Starts
+
+  Future<void> initializeAuth() async {
+    _setLoading(true);
+    errorMessage = null;
+
+    try {
+      currentUser = await _getCurrentUser();
+
+      if (currentUser != null) {
+        isEmailVerified = await _checkEmailVerification();
+
+        if (isEmailVerified) {
+          currentUser = await _getCurrentUser() ?? currentUser;
+        }
+      } else {
+        isEmailVerified = false;
+      }
+    } catch (error) {
+      errorMessage = _getErrorMessage(error);
+    } finally {
+      _setLoading(false);
+    }
+  }
+}

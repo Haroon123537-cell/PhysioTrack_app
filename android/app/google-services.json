@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "134500671702",
+    "project_id": "physiotrack-3c293",
+    "storage_bucket": "physiotrack-3c293.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:134500671702:android:5937e97376bd3ecf902977",
+        "android_client_info": {
+          "package_name": "com.example.physiotrack_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCQSMaAmqRZfREGbW4IMCkm5EQPBxeV_a8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
