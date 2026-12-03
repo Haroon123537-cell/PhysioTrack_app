@@ -19,6 +19,7 @@ import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentatio
 //import 'package:physiotrack_app/dimension_test.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/login_screen.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/registration_screen.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Widgets/password_reset_dialog.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/State%20Management/auth_provider.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/patient_details_screen.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/physio_dashboard_screen.dart';
@@ -87,8 +88,10 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       theme: AppTheme.lightTheme,
 
-      initialRoute: '/login',
+      initialRoute: '/register',
       routes: {
+        '/password-reset-success': (context) =>
+            const PasswordResetSuccessScreen(),
         '/test_patient_home_screen': (context) => const TestPatientHomeScreen(),
         '/forget_pass': (context) => const ForgetPasswordScreen(),
         '/patient_detail': (context) => const PatientDetailsScreen(),

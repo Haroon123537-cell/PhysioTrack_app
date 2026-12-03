@@ -4,8 +4,6 @@ import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentatio
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/registration_screen.dart';
 import 'package:provider/provider.dart';
 
-import 'dart:ui';
-
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/reusable_card.dart';
@@ -33,7 +31,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _pass = TextEditingController();
-
+  bool _showValidationErrors = false;
   bool _obscurePassword = true;
   bool _isLoading = false;
 
@@ -44,8 +42,22 @@ class _LoginScreenState extends State<LoginScreen> {
     super.initState();
   }
 
+  void _hideValidationErrors() {
+    if (!_showValidationErrors) return;
+
+    setState(() {
+      _showValidationErrors = false;
+    });
+
+    _formKey.currentState?.reset();
+  }
+
   Future<void> _handleLogin() async {
     if (_isLoading) return;
+
+    setState(() {
+      _showValidationErrors = true;
+    });
 
     if (!_formKey.currentState!.validate()) return;
 
@@ -148,264 +160,276 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
-        child: Scrollbar(
-          controller: _scrollController,
-          thumbVisibility: true,
-          child: SingleChildScrollView(
+        child: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => _hideValidationErrors(),
+          child: Scrollbar(
             controller: _scrollController,
-            physics: const BouncingScrollPhysics(),
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ResponsiveGap(
-                    mobile: AppSpacing.mobileLargeSpace,
-                    tablet: AppSpacing.tabletLargeSpace,
-                    web: AppSpacing.webLargeSpace,
-                  ),
+            thumbVisibility: true,
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              physics: const BouncingScrollPhysics(),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileLargeSpace,
+                      tablet: AppSpacing.tabletLargeSpace,
+                      web: AppSpacing.webLargeSpace,
+                    ),
 
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final width = constraints.maxWidth;
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.maxWidth;
 
-                      late double logoWidth;
-                      late double logoHeight;
+                        late double logoWidth;
+                        late double logoHeight;
 
-                      if (width < 600) {
-                        logoWidth = 150;
-                        logoHeight = 120;
-                      } else if (width < 1024) {
-                        logoWidth = 200;
-                        logoHeight = 160;
-                      } else {
-                        logoWidth = 250;
-                        logoHeight = 180;
-                      }
+                        if (width < 600) {
+                          logoWidth = 150;
+                          logoHeight = 120;
+                        } else if (width < 1024) {
+                          logoWidth = 200;
+                          logoHeight = 160;
+                        } else {
+                          logoWidth = 250;
+                          logoHeight = 180;
+                        }
 
-                      return Center(
-                        child: Image.asset(
-                          'assets/images/logo.png',
-                          width: logoWidth,
-                          height: logoHeight,
-                          fit: BoxFit.contain,
-                        ),
-                      );
-                    },
-                  ),
-
-                  ResponsiveGap(
-                    mobile: AppSpacing.mobileLargeSpace,
-                    tablet: AppSpacing.tabletLargeSpace,
-                    web: AppSpacing.webLargeSpace,
-                  ),
-
-                  ResponsiveText(
-                    text: "Welcome Back!",
-                    type: AppTextType.mainHeading,
-                    textAlign: TextAlign.center,
-                  ),
-
-                  ResponsiveGap(
-                    mobile: AppSpacing.mobileMediumSpace,
-                    tablet: AppSpacing.tabletMediumSpace,
-                    web: AppSpacing.webMediumSpace,
-                  ),
-
-                  ResponsiveFormCard(
-                    child: Form(
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      key: _formKey,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ResponsiveGap(
-                            mobile: AppSpacing.mobileSmallSpace,
-                            tablet: AppSpacing.tabletSmallSpace,
-                            web: AppSpacing.webSmallSpace,
+                        return Center(
+                          child: Image.asset(
+                            'assets/images/logo.png',
+                            width: logoWidth,
+                            height: logoHeight,
+                            fit: BoxFit.contain,
                           ),
+                        );
+                      },
+                    ),
 
-                          TextFormField(
-                            controller: _email,
-                            keyboardType: TextInputType.emailAddress,
-                            decoration: InputDecoration(
-                              hintText: "Email Address",
-                              hintStyle: CommonTextStyles.smallBody,
-                              prefixIcon: const Icon(Icons.email_outlined),
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileLargeSpace,
+                      tablet: AppSpacing.tabletLargeSpace,
+                      web: AppSpacing.webLargeSpace,
+                    ),
+
+                    ResponsiveText(
+                      text: "Welcome Back!",
+                      type: AppTextType.mainHeading,
+                      textAlign: TextAlign.center,
+                    ),
+
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileMediumSpace,
+                      tablet: AppSpacing.tabletMediumSpace,
+                      web: AppSpacing.webMediumSpace,
+                    ),
+
+                    ResponsiveFormCard(
+                      child: Form(
+                        autovalidateMode: _showValidationErrors
+                            ? AutovalidateMode.always
+                            : AutovalidateMode.disabled,
+                        key: _formKey,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileSmallSpace,
+                              tablet: AppSpacing.tabletSmallSpace,
+                              web: AppSpacing.webSmallSpace,
                             ),
-                            validator: AuthFormValidators.validateEmail,
-                          ),
 
-                          ResponsiveGap(
-                            mobile: AppSpacing.mobileSmallSpace,
-                            tablet: AppSpacing.tabletSmallSpace,
-                            web: AppSpacing.webSmallSpace,
-                          ),
+                            TextFormField(
+                              controller: _email,
+                              keyboardType: TextInputType.emailAddress,
+                              decoration: InputDecoration(
+                                hintText: "Email Address",
+                                hintStyle: CommonTextStyles.smallBody,
+                                prefixIcon: const Icon(Icons.email_outlined),
+                              ),
+                              validator: AuthFormValidators.validateEmail,
+                            ),
 
-                          TextFormField(
-                            controller: _pass,
-                            obscureText: _obscurePassword,
-                            decoration: InputDecoration(
-                              hintText: "Password",
-                              hintStyle: CommonTextStyles.smallBody,
-                              prefixIcon: const Icon(Icons.lock_open_outlined),
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_off_outlined
-                                      : Icons.visibility_outlined,
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileSmallSpace,
+                              tablet: AppSpacing.tabletSmallSpace,
+                              web: AppSpacing.webSmallSpace,
+                            ),
+
+                            TextFormField(
+                              controller: _pass,
+                              obscureText: _obscurePassword,
+                              decoration: InputDecoration(
+                                hintText: "Password",
+                                hintStyle: CommonTextStyles.smallBody,
+                                prefixIcon: const Icon(
+                                  Icons.lock_open_outlined,
                                 ),
-                                onPressed: () {
-                                  setState(() {
-                                    _obscurePassword = !_obscurePassword;
-                                  });
-                                },
-                              ),
-                            ),
-                            validator: AuthFormValidators.validateLoginPassword,
-                          ),
-
-                          ResponsiveGap(
-                            mobile: AppSpacing.mobileSmallSpace,
-                            tablet: AppSpacing.tabletSmallSpace,
-                            web: AppSpacing.webSmallSpace,
-                          ),
-
-                          Align(
-                            alignment: AlignmentGeometry.centerRight,
-                            child: TextButton(
-                              style: AppButtonTheme.text(
-                                horizontalPadding: padding,
-                              ),
-
-                              onPressed: () {
-                                AppRoutes.toForgotPassword(
-                                  context,
-                                  builder: (_) => const ForgetPasswordScreen(),
-                                );
-                              },
-                              child: const Text("Forget Password?"),
-                            ),
-                          ),
-
-                          ResponsiveGap(
-                            mobile: AppSpacing.mobileSmallSpace,
-                            tablet: AppSpacing.tabletSmallSpace,
-                            web: AppSpacing.webSmallSpace,
-                          ),
-
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              style: AppButtonTheme.primary(
-                                horizontalPadding: buttonPadding,
-                              ),
-                              onPressed: _isLoading ? null : _handleLogin,
-                              child: _isLoading
-                                  ? const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : ResponsiveText(
-                                      text: "Login",
-                                      type: AppTextType.button,
-                                    ),
-                            ),
-                          ),
-
-                          ResponsiveGap(
-                            mobile: AppSpacing.mobileMediumSpace,
-                            tablet: AppSpacing.tabletMediumSpace,
-                            web: AppSpacing.webMediumSpace,
-                          ),
-
-                          SizedBox(
-                            width: double.infinity,
-                            child: const Divider(
-                              color: AppColors.borderColor,
-                              thickness: 1,
-                            ),
-                          ),
-
-                          ResponsiveGap(
-                            mobile: AppSpacing.mobileMediumSpace,
-                            tablet: AppSpacing.tabletMediumSpace,
-                            web: AppSpacing.webMediumSpace,
-                          ),
-
-                          Center(
-                            child: Wrap(
-                              alignment: WrapAlignment.center,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: footerSpacing,
-                              runSpacing: AppSpacing.mobileVerySmallSpace,
-                              children: [
-                                ResponsiveText(
-                                  text: "Don't have an account?",
-                                  type: AppTextType.smallBody,
-                                ),
-
-                                TextButton(
-                                  style: AppButtonTheme.text(
-                                    horizontalPadding: 4,
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_off_outlined
+                                        : Icons.visibility_outlined,
                                   ),
                                   onPressed: () {
-                                    AppRoutes.toRegistration(
-                                      context,
-                                      builder: (_) =>
-                                          const RegistrationScreen(),
-                                    );
+                                    setState(() {
+                                      _obscurePassword = !_obscurePassword;
+                                    });
                                   },
-
-                                  //Navigate to Registration Screen
-                                  child: ResponsiveText(
-                                    text: 'Create Account',
-                                    type: AppTextType.smallBody,
-                                    customStyle: CommonTextStyles.smallBody
-                                        .copyWith(
-                                          color: AppColors.primaryColor,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                  ),
                                 ),
-                              ],
+                              ),
+                              validator:
+                                  AuthFormValidators.validateLoginPassword,
                             ),
-                          ),
 
-                          //Spacer(),
-                        ],
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileSmallSpace,
+                              tablet: AppSpacing.tabletSmallSpace,
+                              web: AppSpacing.webSmallSpace,
+                            ),
+
+                            Align(
+                              alignment: AlignmentGeometry.centerRight,
+                              child: TextButton(
+                                style: AppButtonTheme.text(
+                                  horizontalPadding: padding,
+                                ),
+
+                                onPressed: () {
+                                  AppRoutes.toForgotPassword(
+                                    context,
+                                    builder: (_) =>
+                                        const ForgetPasswordScreen(),
+                                  );
+                                },
+                                child: const Text("Forget Password?"),
+                              ),
+                            ),
+
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileSmallSpace,
+                              tablet: AppSpacing.tabletSmallSpace,
+                              web: AppSpacing.webSmallSpace,
+                            ),
+
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                style: AppButtonTheme.primary(
+                                  horizontalPadding: buttonPadding,
+                                ),
+                                onPressed: _isLoading ? null : _handleLogin,
+                                child: _isLoading
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : ResponsiveText(
+                                        text: "Login",
+                                        type: AppTextType.button,
+                                        customStyle:
+                                            CommonTextStyles.primaryButton,
+                                      ),
+                              ),
+                            ),
+
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileMediumSpace,
+                              tablet: AppSpacing.tabletMediumSpace,
+                              web: AppSpacing.webMediumSpace,
+                            ),
+
+                            SizedBox(
+                              width: double.infinity,
+                              child: const Divider(
+                                color: AppColors.borderColor,
+                                thickness: 1,
+                              ),
+                            ),
+
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileMediumSpace,
+                              tablet: AppSpacing.tabletMediumSpace,
+                              web: AppSpacing.webMediumSpace,
+                            ),
+
+                            Center(
+                              child: Wrap(
+                                alignment: WrapAlignment.center,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: footerSpacing,
+                                runSpacing: AppSpacing.mobileVerySmallSpace,
+                                children: [
+                                  ResponsiveText(
+                                    text: "Don't have an account?",
+                                    type: AppTextType.smallBody,
+                                  ),
+
+                                  TextButton(
+                                    style: AppButtonTheme.text(
+                                      horizontalPadding: 4,
+                                    ),
+                                    onPressed: () {
+                                      AppRoutes.toRegistration(
+                                        context,
+                                        builder: (_) =>
+                                            const RegistrationScreen(),
+                                      );
+                                    },
+
+                                    //Navigate to Registration Screen
+                                    child: ResponsiveText(
+                                      text: 'Create Account',
+                                      type: AppTextType.smallBody,
+                                      customStyle: CommonTextStyles.smallBody
+                                          .copyWith(
+                                            color: AppColors.primaryColor,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            //Spacer(),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
 
-                  ResponsiveGap(
-                    mobile: AppSpacing.mobileVeryLargeSpace,
-                    tablet: AppSpacing.tabletVeryLargeSpace,
-                    web: AppSpacing.webVerySmallSpace,
-                  ),
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileVeryLargeSpace,
+                      tablet: AppSpacing.tabletVeryLargeSpace,
+                      web: AppSpacing.webVerySmallSpace,
+                    ),
 
-                  ResponsiveGap(
-                    mobile: AppSpacing.mobileVeryLargeSpace,
-                    tablet: AppSpacing.tabletVeryLargeSpace,
-                    web: AppSpacing.webVerySmallSpace,
-                  ),
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileVeryLargeSpace,
+                      tablet: AppSpacing.tabletVeryLargeSpace,
+                      web: AppSpacing.webVerySmallSpace,
+                    ),
 
-                  ResponsiveGap(
-                    mobile: AppSpacing.mobileVeryLargeSpace,
-                    tablet: AppSpacing.tabletVeryLargeSpace,
-                    web: AppSpacing.webVerySmallSpace,
-                  ),
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileVeryLargeSpace,
+                      tablet: AppSpacing.tabletVeryLargeSpace,
+                      web: AppSpacing.webVerySmallSpace,
+                    ),
 
-                  ResponsiveGap(
-                    mobile: AppSpacing.mobileVeryLargeSpace,
-                    tablet: AppSpacing.tabletVeryLargeSpace,
-                    web: AppSpacing.webVerySmallSpace,
-                  ),
-                ],
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileVeryLargeSpace,
+                      tablet: AppSpacing.tabletVeryLargeSpace,
+                      web: AppSpacing.webVerySmallSpace,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

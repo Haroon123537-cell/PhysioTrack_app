@@ -173,6 +173,16 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     );
   }
 
+  void _hideValidationErrors() {
+    if (!_showValidationErrors) return;
+
+    setState(() {
+      _showValidationErrors = false;
+    });
+
+    _formedKey.currentState?.reset();
+  }
+
   @override
   void dispose() {
     _scroll.dispose();
@@ -204,305 +214,312 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-      body: SafeArea(
-        child: Scrollbar(
-          controller: _scroll,
-          thumbVisibility: true,
-          interactive: true,
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
+      body: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => _hideValidationErrors(),
+        child: SafeArea(
+          child: Scrollbar(
             controller: _scroll,
-            child: Center(
-              child: Column(
-                children: [
-                  //First gap till logo
-                  ResponsiveGap(
-                    mobile: AppSpacing.mobileSmallSpace,
-                    tablet: AppSpacing.tabletSmallSpace,
-                    web: AppSpacing.webSmallSpace,
-                  ),
+            thumbVisibility: true,
+            interactive: true,
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              controller: _scroll,
+              child: Center(
+                child: Column(
+                  children: [
+                    //First gap till logo
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileSmallSpace,
+                      tablet: AppSpacing.tabletSmallSpace,
+                      web: AppSpacing.webSmallSpace,
+                    ),
 
-                  //This is our app logo in signupscreen
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final width = constraints.maxWidth;
+                    //This is our app logo in signupscreen
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.maxWidth;
 
-                      late double logoWidth;
-                      late double logoHeight;
+                        late double logoWidth;
+                        late double logoHeight;
 
-                      if (width < 600) {
-                        logoWidth = 150;
-                        logoHeight = 120;
-                      } else if (width < 1024) {
-                        logoWidth = 200;
-                        logoHeight = 160;
-                      } else {
-                        logoWidth = 250;
-                        logoHeight = 180;
-                      }
+                        if (width < 600) {
+                          logoWidth = 150;
+                          logoHeight = 120;
+                        } else if (width < 1024) {
+                          logoWidth = 200;
+                          logoHeight = 160;
+                        } else {
+                          logoWidth = 250;
+                          logoHeight = 180;
+                        }
 
-                      return Center(
-                        child: Image.asset(
-                          'assets/images/logo.png',
-                          width: logoWidth,
-                          height: logoHeight,
-                          fit: BoxFit.contain,
-                        ),
-                      );
-                    },
-                  ),
-                  //Space b.w logo and main heading
-                  ResponsiveGap(
-                    mobile: AppSpacing.mobileSmallSpace,
-                    tablet: AppSpacing.tabletSmallSpace,
-                    web: AppSpacing.webSmallSpace,
-                  ),
-                  //This is our main heading
-                  ResponsiveText(
-                    text: "Create Your Account",
-                    type: AppTextType.mainHeading,
-                    textAlign: TextAlign.center,
-                  ),
-                  //This is a space b.w main heading and resgisrtation form
-                  ResponsiveGap(
-                    mobile: AppSpacing.mobileSmallSpace,
-                    tablet: AppSpacing.tabletSmallSpace,
-                    web: AppSpacing.webSmallSpace,
-                  ),
-                  //This is our registration form with multiple fields
-                  ResponsiveFormCard(
-                    child: Form(
-                      key: _formedKey,
-                      autovalidateMode: AutovalidateMode.disabled,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          //gap b.w top till role card
-                          ResponsiveGap(
-                            mobile: AppSpacing.mobileVerySmallSpace,
-                            tablet: AppSpacing.tabletVerySmallSpace,
-                            web: AppSpacing.webVerySmallSpace,
+                        return Center(
+                          child: Image.asset(
+                            'assets/images/logo.png',
+                            width: logoWidth,
+                            height: logoHeight,
+                            fit: BoxFit.contain,
                           ),
-                          //sub-heading
-                          ResponsiveText(
-                            text: "Select Your Role",
-                            type: AppTextType.sectionHeading,
-                            textAlign: TextAlign.left,
-                          ),
-                          ResponsiveGap(
-                            mobile: AppSpacing.mobileVerySmallSpace,
-                            tablet: AppSpacing.tabletVeryLargeSpace,
-                            web: AppSpacing.webVerySmallSpace,
-                          ),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: RoleSelectionCard(
-                                  role: 'Patient',
-                                  icon: Icons.person_outline,
-                                  isSelected: _selectedRole == 'Patient',
-                                  onTap: () {
-                                    setState(() {
-                                      _selectedRole = 'Patient';
-                                    });
-                                  },
-                                ),
-                              ),
-
-                              const SizedBox(width: 12),
-
-                              Expanded(
-                                child: RoleSelectionCard(
-                                  role: 'Physiotherapist',
-                                  icon: Icons.medical_services_outlined,
-                                  isSelected:
-                                      _selectedRole == 'Physiotherapist',
-                                  onTap: () {
-                                    setState(() {
-                                      _selectedRole = 'Physiotherapist';
-                                    });
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                          ResponsiveGap(
-                            mobile: AppSpacing.mobileMediumSpace,
-                            tablet: AppSpacing.tabletMediumSpace,
-                            web: AppSpacing.webMediumSpace,
-                          ),
-
-                          // Qualification Dropdown
-                          ResponsiveGap(
-                            mobile: AppSpacing.mobileMediumSpace,
-                            tablet: AppSpacing.tabletMediumSpace,
-                            web: AppSpacing.webMediumSpace,
-                          ),
-                          RegistrationFormFields(
-                            selectedRole: _selectedRole,
-                            selectedQualification: _selectedQualification,
-                            showValidationErrors: _showValidationErrors,
-
-                            nameController: _name,
-                            emailController: _email,
-                            phoneController: _phone,
-                            passwordController: _pass,
-                            confirmPasswordController: _confirmpass,
-                            specializationController: _specialization,
-                            otherQualificationController:
-                                _otherQualificationController,
-
-                            onQualificationChanged: (value) {
-                              setState(() {
-                                _selectedQualification = value;
-
-                                if (value != 'Other') {
-                                  _otherQualificationController.clear();
-                                }
-                              });
-                            },
-                          ),
-                          ResponsiveGap(
-                            mobile: AppSpacing.mobileMediumSpace,
-                            tablet: AppSpacing.tabletMediumSpace,
-                            web: AppSpacing.webMediumSpace,
-                          ),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              style: AppButtonTheme.primary(
-                                horizontalPadding: buttonPadding,
-                              ),
-
-                              onPressed: _isSubmitting
-                                  ? null
-                                  : _handleRegistration,
-
-                              child: _isSubmitting
-                                  ? const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : ResponsiveText(
-                                      text: "Create Account",
-                                      type: AppTextType.button,
-                                      customStyle:
-                                          CommonTextStyles.primaryButton,
-                                    ),
+                        );
+                      },
+                    ),
+                    //Space b.w logo and main heading
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileSmallSpace,
+                      tablet: AppSpacing.tabletSmallSpace,
+                      web: AppSpacing.webSmallSpace,
+                    ),
+                    //This is our main heading
+                    ResponsiveText(
+                      text: "Create Your Account",
+                      type: AppTextType.mainHeading,
+                      textAlign: TextAlign.center,
+                    ),
+                    //This is a space b.w main heading and resgisrtation form
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileSmallSpace,
+                      tablet: AppSpacing.tabletSmallSpace,
+                      web: AppSpacing.webSmallSpace,
+                    ),
+                    //This is our registration form with multiple fields
+                    ResponsiveFormCard(
+                      child: Form(
+                        autovalidateMode: _showValidationErrors
+                            ? AutovalidateMode.always
+                            : AutovalidateMode.disabled,
+                        key: _formedKey,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            //gap b.w top till role card
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileVerySmallSpace,
+                              tablet: AppSpacing.tabletVerySmallSpace,
+                              web: AppSpacing.webVerySmallSpace,
                             ),
-                          ),
-                          ResponsiveGap(
-                            mobile: AppSpacing.mobileMediumSpace,
-                            tablet: AppSpacing.tabletMediumSpace,
-                            web: AppSpacing.webMediumSpace,
-                          ),
-                          Row(
-                            children: [
-                              const Expanded(
-                                child: Divider(
-                                  color: AppColors.borderColor,
-                                  thickness: 1,
-                                  height: 1,
-                                ),
-                              ),
-
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
-                                child: ResponsiveText(
-                                  text: 'OR',
-                                  type: AppTextType.label,
-                                  customStyle: CommonTextStyles.label.copyWith(
-                                    color: Colors.grey,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-
-                              const Expanded(
-                                child: Divider(
-                                  color: AppColors.borderColor,
-                                  thickness: 1,
-                                  height: 1,
-                                ),
-                              ),
-                            ],
-                          ),
-                          ResponsiveGap(
-                            mobile: AppSpacing.mobileMediumSpace,
-                            tablet: AppSpacing.tabletMediumSpace,
-                            web: AppSpacing.webMediumSpace,
-                          ),
-                          Center(
-                            child: Wrap(
-                              alignment: WrapAlignment.center,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: footerSpacing,
-                              runSpacing: AppSpacing.mobileVerySmallSpace,
+                            //sub-heading
+                            ResponsiveText(
+                              text: "Select Your Role",
+                              type: AppTextType.sectionHeading,
+                              textAlign: TextAlign.left,
+                            ),
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileVerySmallSpace,
+                              tablet: AppSpacing.tabletVeryLargeSpace,
+                              web: AppSpacing.webVerySmallSpace,
+                            ),
+                            Row(
                               children: [
-                                ResponsiveText(
-                                  text: "Already have an account?",
-                                  type: AppTextType.smallBody,
+                                Expanded(
+                                  child: RoleSelectionCard(
+                                    role: 'Patient',
+                                    icon: Icons.person_outline,
+                                    isSelected: _selectedRole == 'Patient',
+                                    onTap: () {
+                                      setState(() {
+                                        _selectedRole = 'Patient';
+                                      });
+                                    },
+                                  ),
                                 ),
 
-                                TextButton(
-                                  style: AppButtonTheme.text(
-                                    horizontalPadding: 0,
-                                  ),
-                                  onPressed: () {
-                                    AppRoutes.toLogin(
-                                      context,
-                                      builder: (_) => const LoginScreen(),
-                                    );
-                                  },
-                                  child: ResponsiveText(
-                                    text: 'Login',
-                                    type: AppTextType.smallBody,
-                                    customStyle: CommonTextStyles.smallBody
-                                        .copyWith(
-                                          color: AppColors.primaryColor,
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                                const SizedBox(width: 12),
+
+                                Expanded(
+                                  child: RoleSelectionCard(
+                                    role: 'Physiotherapist',
+                                    icon: Icons.medical_services_outlined,
+                                    isSelected:
+                                        _selectedRole == 'Physiotherapist',
+                                    onTap: () {
+                                      setState(() {
+                                        _selectedRole = 'Physiotherapist';
+                                      });
+                                    },
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                          ResponsiveGap(
-                            mobile: AppSpacing.mobileVeryLargeSpace,
-                            tablet: AppSpacing.tabletVeryLargeSpace,
-                            web: AppSpacing.webVerySmallSpace,
-                          ),
-                        ],
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileMediumSpace,
+                              tablet: AppSpacing.tabletMediumSpace,
+                              web: AppSpacing.webMediumSpace,
+                            ),
+
+                            // Qualification Dropdown
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileMediumSpace,
+                              tablet: AppSpacing.tabletMediumSpace,
+                              web: AppSpacing.webMediumSpace,
+                            ),
+                            RegistrationFormFields(
+                              selectedRole: _selectedRole,
+                              selectedQualification: _selectedQualification,
+                              showValidationErrors: _showValidationErrors,
+
+                              nameController: _name,
+                              emailController: _email,
+                              phoneController: _phone,
+                              passwordController: _pass,
+                              confirmPasswordController: _confirmpass,
+                              specializationController: _specialization,
+                              otherQualificationController:
+                                  _otherQualificationController,
+
+                              onQualificationChanged: (value) {
+                                setState(() {
+                                  _selectedQualification = value;
+
+                                  if (value != 'Other') {
+                                    _otherQualificationController.clear();
+                                  }
+                                });
+                              },
+                            ),
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileMediumSpace,
+                              tablet: AppSpacing.tabletMediumSpace,
+                              web: AppSpacing.webMediumSpace,
+                            ),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                style: AppButtonTheme.primary(
+                                  horizontalPadding: buttonPadding,
+                                ),
+
+                                onPressed: _isSubmitting
+                                    ? null
+                                    : _handleRegistration,
+
+                                child: _isSubmitting
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : ResponsiveText(
+                                        text: "Create Account",
+                                        type: AppTextType.button,
+                                        customStyle:
+                                            CommonTextStyles.primaryButton,
+                                      ),
+                              ),
+                            ),
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileMediumSpace,
+                              tablet: AppSpacing.tabletMediumSpace,
+                              web: AppSpacing.webMediumSpace,
+                            ),
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Divider(
+                                    color: AppColors.borderColor,
+                                    thickness: 1,
+                                    height: 1,
+                                  ),
+                                ),
+
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  child: ResponsiveText(
+                                    text: 'OR',
+                                    type: AppTextType.label,
+                                    customStyle: CommonTextStyles.label
+                                        .copyWith(
+                                          color: Colors.grey,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                  ),
+                                ),
+
+                                const Expanded(
+                                  child: Divider(
+                                    color: AppColors.borderColor,
+                                    thickness: 1,
+                                    height: 1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileMediumSpace,
+                              tablet: AppSpacing.tabletMediumSpace,
+                              web: AppSpacing.webMediumSpace,
+                            ),
+                            Center(
+                              child: Wrap(
+                                alignment: WrapAlignment.center,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: footerSpacing,
+                                runSpacing: AppSpacing.mobileVerySmallSpace,
+                                children: [
+                                  ResponsiveText(
+                                    text: "Already have an account?",
+                                    type: AppTextType.smallBody,
+                                  ),
+
+                                  TextButton(
+                                    style: AppButtonTheme.text(
+                                      horizontalPadding: 0,
+                                    ),
+                                    onPressed: () {
+                                      AppRoutes.toLogin(
+                                        context,
+                                        builder: (_) => const LoginScreen(),
+                                      );
+                                    },
+                                    child: ResponsiveText(
+                                      text: 'Login',
+                                      type: AppTextType.smallBody,
+                                      customStyle: CommonTextStyles.smallBody
+                                          .copyWith(
+                                            color: AppColors.primaryColor,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileVeryLargeSpace,
+                              tablet: AppSpacing.tabletVeryLargeSpace,
+                              web: AppSpacing.webVerySmallSpace,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  ResponsiveGap(
-                    mobile: AppSpacing.mobileVeryLargeSpace,
-                    tablet: AppSpacing.tabletVeryLargeSpace,
-                    web: AppSpacing.webVerySmallSpace,
-                  ),
-                  ResponsiveGap(
-                    mobile: AppSpacing.mobileVeryLargeSpace,
-                    tablet: AppSpacing.tabletVeryLargeSpace,
-                    web: AppSpacing.webVerySmallSpace,
-                  ),
-                  ResponsiveGap(
-                    mobile: AppSpacing.mobileVeryLargeSpace,
-                    tablet: AppSpacing.tabletVeryLargeSpace,
-                    web: AppSpacing.webVerySmallSpace,
-                  ),
-                  ResponsiveGap(
-                    mobile: AppSpacing.mobileVeryLargeSpace,
-                    tablet: AppSpacing.tabletVeryLargeSpace,
-                    web: AppSpacing.webVerySmallSpace,
-                  ),
-                ],
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileVeryLargeSpace,
+                      tablet: AppSpacing.tabletVeryLargeSpace,
+                      web: AppSpacing.webVerySmallSpace,
+                    ),
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileVeryLargeSpace,
+                      tablet: AppSpacing.tabletVeryLargeSpace,
+                      web: AppSpacing.webVerySmallSpace,
+                    ),
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileVeryLargeSpace,
+                      tablet: AppSpacing.tabletVeryLargeSpace,
+                      web: AppSpacing.webVerySmallSpace,
+                    ),
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileVeryLargeSpace,
+                      tablet: AppSpacing.tabletVeryLargeSpace,
+                      web: AppSpacing.webVerySmallSpace,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

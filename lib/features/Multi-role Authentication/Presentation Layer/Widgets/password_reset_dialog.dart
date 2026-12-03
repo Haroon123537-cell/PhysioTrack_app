@@ -140,3 +140,34 @@ class _PasswordResetDialogState extends State<PasswordResetDialog> {
     );
   }
 }
+
+class PasswordResetSuccessScreen extends StatefulWidget {
+  const PasswordResetSuccessScreen({super.key});
+
+  @override
+  State<PasswordResetSuccessScreen> createState() =>
+      _PasswordResetSuccessScreenState();
+}
+
+class _PasswordResetSuccessScreenState
+    extends State<PasswordResetSuccessScreen> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const PasswordResetDialog(),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+  }
+}

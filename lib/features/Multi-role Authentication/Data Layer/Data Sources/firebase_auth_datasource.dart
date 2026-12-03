@@ -97,6 +97,15 @@ class FirebaseAuthDataSource {
   // =========================================
 
   Future<void> sendPasswordReset({required String email}) async {
-    await _firebaseAuth.sendPasswordResetEmail(email: email.trim());
+    final actionCodeSettings = ActionCodeSettings(
+      url: 'https://physiotrack-3c293.web.app/password-reset-success',
+      handleCodeInApp: false,
+      androidPackageName: 'com.example.physiotrack_app',
+    );
+
+    await _firebaseAuth.sendPasswordResetEmail(
+      email: email.trim(),
+      actionCodeSettings: actionCodeSettings,
+    );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
@@ -10,8 +11,11 @@ import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/core/theme/app_text_style.dart';
+//import 'package:physiotrack_app/core/theme/app_text_style.dart';
+
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/login_screen.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Validators/auth_screen_validation.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/State%20Management/auth_provider.dart';
 
 class ForgetPasswordScreen extends StatefulWidget {
   const ForgetPasswordScreen({super.key});
@@ -23,9 +27,76 @@ class ForgetPasswordScreen extends StatefulWidget {
 class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _email = TextEditingController();
+
   bool _showValidationErrors = false;
+  bool _isLoading = false;
+
   final GlobalKey<FormState> _formingKey = GlobalKey<FormState>();
 
+  // Handle password reset logic
+  Future<void> _handlePasswordReset() async {
+    if (_isLoading) return;
+
+    setState(() {
+      _showValidationErrors = true;
+    });
+
+    if (!_formingKey.currentState!.validate()) return;
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final authProvider = context.read<AuthProvider>();
+
+      final success = await authProvider.sendPasswordReset(_email.text.trim());
+
+      if (!mounted) return;
+
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              authProvider.successMessage ??
+                  'Password reset link has been sent to your email address.',
+            ),
+            backgroundColor: AppColors.primaryColor,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              authProvider.errorMessage ??
+                  'Unable to send password reset email.',
+            ),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Something went wrong: $error'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  // Hide validation errors when user taps elsewhere
   void _hideValidationErrors() {
     if (!_showValidationErrors) return;
 
@@ -109,7 +180,10 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                             alignment: Alignment.centerLeft,
                             child: IconButton(
                               onPressed: () {
-                                // Navigation will be added later.
+                                AppRoutes.toLogin(
+                                  context,
+                                  builder: (_) => const LoginScreen(),
+                                );
                               },
                               icon: const Icon(Icons.arrow_back),
                               iconSize: 24,
@@ -205,24 +279,24 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                                     style: AppButtonTheme.primary(
                                       horizontalPadding: buttonPadding,
                                     ),
-                                    onPressed: () {
-                                      setState(() {
-                                        _showValidationErrors = true;
-                                      });
-                                      if (_formingKey.currentState!
-                                          .validate()) {
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                              const SnackBar(
-                                                content: Text(
-                                                  'All fields are valid!',
-                                                ),
-                                                backgroundColor: Colors.green,
-                                              ),
-                                            );
-                                      } // Firebase reset email logic later.
-                                    },
-                                    child: const Text('Send Reset Link'),
+                                    onPressed: _isLoading
+                                        ? null
+                                        : _handlePasswordReset,
+                                    child: _isLoading
+                                        ? const SizedBox(
+                                            width: 22,
+                                            height: 22,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : ResponsiveText(
+                                            text: 'Send Reset Link',
+                                            type: AppTextType.button,
+                                            customStyle:
+                                                CommonTextStyles.primaryButton,
+                                          ),
                                   ),
                                 ),
 
@@ -261,7 +335,6 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                                             context,
                                             builder: (_) => const LoginScreen(),
                                           );
-                                          // Navigate to Login later.
                                         },
                                         child: ResponsiveText(
                                           text: 'Login',

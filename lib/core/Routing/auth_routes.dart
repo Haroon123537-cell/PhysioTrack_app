@@ -63,7 +63,7 @@ class AppRoutes {
       context: context,
       useRootNavigator: true,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.25),
+      barrierColor: Colors.black.withValues(alpha: 0.25),
       transitionDuration: const Duration(milliseconds: 250),
 
       pageBuilder: (dialogContext, animation, secondaryAnimation) {
