@@ -19,20 +19,14 @@ class AuthProvider extends ChangeNotifier {
   final dynamic _sendPasswordReset;
 
   AuthProvider({
-    required RegisterUser registerUser,
-    required LoginUser loginUser,
-    required LogoutUser logoutUser,
-    required GetCurrentUser getCurrentUser,
-    required CheckEmail checkEmailVerification,
-    required SendVerifyLink sendEmailVerification,
-    required dynamic sendPasswordReset,
-  }) : _registerUser = registerUser,
-       _loginUser = loginUser,
-       _logoutUser = logoutUser,
-       _getCurrentUser = getCurrentUser,
-       _checkEmailVerification = checkEmailVerification,
-       _sendEmailVerification = sendEmailVerification,
-       _sendPasswordReset = sendPasswordReset;
+    required this._registerUser,
+    required this._loginUser,
+    required this._logoutUser,
+    required this._getCurrentUser,
+    required this._checkEmailVerification,
+    required this._sendEmailVerification,
+    required this._sendPasswordReset,
+  });
 
   // States
   bool isLoading = false;
@@ -176,7 +170,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> sendVerificationEmail() {
     return _runSimpleAction(
-      _sendEmailVerification,
+      _sendEmailVerification.call,
       'Verification email has been sent to your email address.',
     );
   }

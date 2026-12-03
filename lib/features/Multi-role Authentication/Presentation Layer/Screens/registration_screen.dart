@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/reusable_card.dart';
+import 'package:physiotrack_app/core/Routing/auth_routes.dart';
 import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/core/theme/app_text_style.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Screens/patient_home_screen.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Entities/user.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/login_screen.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Widgets/email_verification_dialog.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Widgets/role_selection_card.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Widgets/text_form_fields.dart';
@@ -453,7 +455,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                     horizontalPadding: 0,
                                   ),
                                   onPressed: () {
-                                    // Navigate to Registration Screen
+                                    AppRoutes.toLogin(
+                                      context,
+                                      builder: (_) => const LoginScreen(),
+                                    );
                                   },
                                   child: ResponsiveText(
                                     text: 'Login',

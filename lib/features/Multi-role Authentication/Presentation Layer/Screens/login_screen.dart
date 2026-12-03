@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:physiotrack_app/core/Routing/auth_routes.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/forget_password_screen.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/registration_screen.dart';
 import 'package:provider/provider.dart';
+
+import 'dart:ui';
 
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
@@ -10,7 +15,7 @@ import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/core/theme/app_text_style.dart';
 
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Validators/auth_screen_validation.dart';
-import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Widgets/password_reset_dialog.dart';
+//import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Widgets/password_reset_dialog.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/State%20Management/auth_provider.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Entities/user.dart';
 
@@ -273,14 +278,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               style: AppButtonTheme.text(
                                 horizontalPadding: padding,
                               ),
+
                               onPressed: () {
-                                showDialog(
-                                  context: context,
-                                  barrierDismissible: false,
-                                  barrierColor: Colors.black54,
-                                  builder: (context) {
-                                    return const PasswordResetDialog();
-                                  },
+                                AppRoutes.toForgotPassword(
+                                  context,
+                                  builder: (_) => const ForgetPasswordScreen(),
                                 );
                               },
                               child: const Text("Forget Password?"),
@@ -349,11 +351,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
                                 TextButton(
                                   style: AppButtonTheme.text(
-                                    horizontalPadding: 0,
+                                    horizontalPadding: 4,
                                   ),
                                   onPressed: () {
-                                    // Navigate to Registration Screen
+                                    AppRoutes.toRegistration(
+                                      context,
+                                      builder: (_) =>
+                                          const RegistrationScreen(),
+                                    );
                                   },
+
+                                  //Navigate to Registration Screen
                                   child: ResponsiveText(
                                     text: 'Create Account',
                                     type: AppTextType.smallBody,

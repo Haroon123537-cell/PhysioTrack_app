@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/reusable_card.dart';
+import 'package:physiotrack_app/core/Routing/auth_routes.dart';
 
 import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/core/theme/app_text_style.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/login_screen.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Validators/auth_screen_validation.dart';
 
 class ForgetPasswordScreen extends StatefulWidget {
@@ -252,9 +254,13 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
 
                                       TextButton(
                                         style: AppButtonTheme.text(
-                                          horizontalPadding: 0,
+                                          horizontalPadding: 4,
                                         ),
                                         onPressed: () {
+                                          AppRoutes.toLogin(
+                                            context,
+                                            builder: (_) => const LoginScreen(),
+                                          );
                                           // Navigate to Login later.
                                         },
                                         child: ResponsiveText(
