@@ -435,6 +435,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
+      //bottomNavigationBar: BottomNavigationBar(items: items),
     );
   }
 }

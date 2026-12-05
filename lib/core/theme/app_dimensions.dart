@@ -55,4 +55,24 @@ class AppDimensions {
     if (width < 1024) return 18.0;
     return 18.0;
   }
+
+  //For circle avatar
+  // Profile Avatar
+  static double profileAvatarRadius(double width) {
+    if (width < 600) return 36.0;
+    if (width < 1024) return 44.0;
+    return 52.0;
+  }
+
+  static double profileCameraButtonSize(double width) {
+    if (width < 600) return 28.0;
+    if (width < 1024) return 30.0;
+    return 32.0;
+  }
+
+  static double profileCameraIconSize(double width) {
+    if (width < 600) return 15.0;
+    if (width < 1024) return 16.0;
+    return 17.0;
+  }
 }
