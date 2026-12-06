@@ -116,13 +116,10 @@ class _PasswordResetDialogState extends State<PasswordResetDialog> {
                       horizontalPadding: buttonPadding,
                     ),
                     onPressed: () {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(builder: (context) => LoginScreen()),
-                      );
+                      Navigator.pop(context);
                     },
                     child: ResponsiveText(
-                      text: "Back to login",
+                      text: "Continue",
                       type: AppTextType.button,
                     ),
                   ),

@@ -168,4 +168,15 @@ class AppRoutes {
       navigator.push(route);
     }
   }
+
+  // ==========================================
+  // 5. PASSWORD RESET COMPLETION
+  // ==========================================
+
+  static Future<void> toPasswordResetCompletion(
+    BuildContext context, {
+    required WidgetBuilder builder,
+  }) async {
+    await _navigateWithLoading(context, builder: builder);
+  }
 }

@@ -31,6 +31,9 @@ import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentat
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/patient_plan_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/plan_screen.dart';
 import 'package:provider/provider.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Widgets/password_reset_dialog.dart';
+
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/pass_reset_completion_screen.dart';
 //import 'package:physiotrack_app/icon_test_screen.dart';
 //import 'package:physiotrack_app/input_field_test_screen.dart';
 //import 'package:physiotrack_app/text_typography.dart';
@@ -91,7 +94,7 @@ class MyApp extends StatelessWidget {
       initialRoute: '/phsio_profile',
       routes: {
         '/password-reset-success': (context) =>
-            const PasswordResetSuccessScreen(),
+            const PasswordResetCompletionScreen(),
         '/test_patient_home_screen': (context) => const TestPatientHomeScreen(),
         '/forget_pass': (context) => const ForgetPasswordScreen(),
         '/patient_detail': (context) => const PatientDetailsScreen(),

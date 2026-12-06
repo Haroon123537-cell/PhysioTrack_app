@@ -17,6 +17,7 @@ class AuthProvider extends ChangeNotifier {
   final CheckEmail _checkEmailVerification;
   final SendVerifyLink _sendEmailVerification;
   final dynamic _sendPasswordReset;
+  bool isPasswordResetPending = false;
 
   AuthProvider({
     required this._registerUser,
@@ -196,15 +197,27 @@ class AuthProvider extends ChangeNotifier {
   }
 
   // 6. Send Password Reset Email
-
-  Future<bool> sendPasswordReset(String email) {
-    return _runSimpleAction(
+  Future<bool> sendPasswordReset(String email) async {
+    final success = await _runSimpleAction(
       () => _sendPasswordReset(email: email),
       'Password reset email has been sent to your email address.',
     );
+
+    if (success) {
+      isPasswordResetPending = true;
+      notifyListeners();
+    }
+
+    return success;
   }
 
-  // 7. Initialize Authentication when App Starts
+  //clear password reset dialog
+  void clearPasswordResetPending() {
+    isPasswordResetPending = false;
+    notifyListeners();
+  }
+
+  // 8. Initialize Authentication when App Starts
 
   Future<void> initializeAuth() async {
     _setLoading(true);

@@ -3,7 +3,7 @@ import 'package:physiotrack_app/core/Routing/auth_routes.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/forget_password_screen.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/registration_screen.dart';
 import 'package:provider/provider.dart';
-
+import 'package:physiotrack_app/features/Multi-role Authentication/Presentation Layer/Widgets/password_reset_dialog.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/reusable_card.dart';
@@ -11,12 +11,10 @@ import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/core/theme/app_text_style.dart';
-
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Validators/auth_screen_validation.dart';
 //import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Widgets/password_reset_dialog.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/State%20Management/auth_provider.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Entities/user.dart';
-
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Screens/patient_home_screen.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/physio_dashboard_screen.dart';
 
@@ -92,6 +90,18 @@ class _LoginScreenState extends State<LoginScreen> {
           const SnackBar(content: Text('User profile not found.')),
         );
         return;
+      }
+
+      // Show password reset success popup when applicable
+      if (authProvider.isPasswordResetPending) {
+        authProvider.clearPasswordResetPending();
+        await showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => const PasswordResetDialog(),
+        );
+
+        if (!mounted) return;
       }
 
       await Future.delayed(const Duration(seconds: 2));
