@@ -1,3 +1,5 @@
+// ignore_for_file: unused_label
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../Domain Layer/Entities/user.dart';

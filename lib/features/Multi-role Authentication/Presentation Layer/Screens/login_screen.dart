@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Routing/auth_routes.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/forget_password_screen.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/registration_screen.dart';
+import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/patient_profile_screen.dart';
+import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/physio_profile_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:physiotrack_app/features/Multi-role Authentication/Presentation Layer/Widgets/password_reset_dialog.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
@@ -111,12 +113,12 @@ class _LoginScreenState extends State<LoginScreen> {
       if (user.role == UserRole.patient) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const TestPatientHomeScreen()),
+          MaterialPageRoute(builder: (_) => const PatientProfileScreen()),
         );
       } else if (user.role == UserRole.physiotherapist) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const PhysioDashboardScreen()),
+          MaterialPageRoute(builder: (_) => const PhysioProfileScreen()),
         );
       }
     } catch (error) {

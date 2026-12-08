@@ -22,8 +22,12 @@ import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentatio
 import 'package:physiotrack_app/features/Multi-role%20Authentication/State%20Management/auth_provider.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/patient_details_screen.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/physio_dashboard_screen.dart';
+import 'package:physiotrack_app/features/Profile%20Management/Data%20Layer/Repositories/profile_repository_impl.dart';
+import 'package:physiotrack_app/features/Profile%20Management/Domain%20Layer/Usecase/get_profile_data.dart';
+import 'package:physiotrack_app/features/Profile%20Management/Domain%20Layer/Usecase/update_profile_data.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/patient_profile_screen.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/physio_profile_screen.dart';
+import 'package:physiotrack_app/features/Profile%20Management/State%20Management/profile_provider.dart';
 import 'package:physiotrack_app/features/Recovery%20analytics%20&%20PDF%20tools/Presentation%20Layer/Screen/patient_progress_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/assign_new_plan_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/edit_plan_screen.dart';
@@ -72,6 +76,20 @@ void main() async {
             sendPasswordReset: sendPasswordReset,
           ),
         ),
+        ChangeNotifierProvider(
+          create: (_) {
+            final firestoreDataSource = FirestoreUserDataSource();
+
+            final repository = ProfileRepositoryImpl(
+              firestoreDataSource: firestoreDataSource,
+            );
+
+            return ProfileProvider(
+              getProfileData: GetProfileData(repository),
+              updateProfileData: UpdateProfileData(repository),
+            );
+          },
+        ),
       ],
       child: const MyApp(),
     ),
@@ -89,7 +107,7 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       theme: AppTheme.lightTheme,
 
-      initialRoute: '/patient_profile',
+      initialRoute: '/login',
       routes: {
         '/password-reset-success': (context) =>
             const PasswordResetCompletionScreen(),
