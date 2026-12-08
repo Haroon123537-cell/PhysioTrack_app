@@ -40,6 +40,17 @@ class FirestoreUserDataSource {
   }
 
   // =========================================
+  // UPDATE USER PROFILE
+  // =========================================
+
+  Future<void> updateUserProfile(UserModel user) async {
+    await _firestore
+        .collection(_usersCollection)
+        .doc(user.id)
+        .update(user.toMap());
+  }
+
+  // =========================================
   // UPDATE EMAIL VERIFICATION STATUS
   // =========================================
 

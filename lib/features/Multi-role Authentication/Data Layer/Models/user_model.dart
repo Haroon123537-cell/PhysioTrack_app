@@ -13,12 +13,14 @@ class UserModel extends AppUser {
     super.specialization,
     super.isEmailVerified = false,
     super.createdAt,
+    super.profilePicture,
   });
 
   // Convert Firestore data into UserModel
   factory UserModel.fromMap(Map<String, dynamic> map, {required String id}) {
     final roleName = map['role'] as String?;
-
+    profilePicture:
+    map['profilePicture'] as String?;
     final userRole = UserRole.values.firstWhere(
       (role) => role.name == roleName,
       orElse: () => throw FormatException('Invalid user role: $roleName'),
@@ -40,6 +42,7 @@ class UserModel extends AppUser {
       email: map['email'] as String,
       phoneNumber: map['phoneNumber'] as String,
       role: userRole,
+      profilePicture: map['profilepicture'] as String?,
       qualification: map['qualification'] as String?,
       specialization: map['specialization'] as String?,
       isEmailVerified: map['isEmailVerified'] as bool? ?? false,
@@ -54,6 +57,7 @@ class UserModel extends AppUser {
       'email': email,
       'phoneNumber': phoneNumber,
       'role': role.name,
+      if (profilePicture != null) 'profilePicture': profilePicture,
       if (qualification != null) 'qualification': qualification,
       if (specialization != null) 'specialization': specialization,
       'isEmailVerified': isEmailVerified,

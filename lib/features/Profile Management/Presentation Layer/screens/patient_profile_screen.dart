@@ -1,11 +1,9 @@
-//import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/bottom_bar.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/profile_avatar.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/profile_card.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
-//import 'package:physiotrack_app/core/Reusable_widgets/reusable_card.dart';
 import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_dimensions.dart';
@@ -36,6 +34,7 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
 
   @override
   void dispose() {
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -115,8 +114,6 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                     tablet: AppSpacing.tabletMediumSpace,
                     web: AppSpacing.webMediumSpace,
                   ),
-
-                  // Patient Profile Card
                   SizedBox(
                     width: double.infinity,
                     child: ProfileCard(
@@ -127,18 +124,14 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          // Profile Avatar
                           ProfileAvatar(onImageSelected: (imageBytes) {}),
 
-                          // Horizontal spacing
                           ResponsiveGap(
                             mobile: AppSpacing.mobileMediumSpace,
                             tablet: AppSpacing.tabletLargeSpace,
                             web: AppSpacing.webLargeSpace,
                             axis: Axis.horizontal,
                           ),
-
-                          // Patient Information
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

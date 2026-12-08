@@ -6,6 +6,7 @@ class AppUser {
   final String email;
   final String phoneNumber;
   final UserRole role;
+  final String? profilePicture;
 
   // Physiotherapist-specific information
   final String? qualification;
@@ -25,5 +26,6 @@ class AppUser {
     this.specialization,
     this.isEmailVerified = false,
     this.createdAt,
+    this.profilePicture,
   });
 }

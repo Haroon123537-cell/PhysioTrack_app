@@ -62,6 +62,20 @@ class FirebaseAuthDataSource {
   }
 
   // =========================================
+  // CHANGE PASSWORD
+  // =========================================
+
+  Future<void> changePassword(String newPassword) async {
+    final user = _firebaseAuth.currentUser;
+
+    if (user == null) {
+      throw Exception('No authenticated user found.');
+    }
+
+    await user.updatePassword(newPassword);
+  }
+
+  // =========================================
   // SEND EMAIL VERIFICATION
   // =========================================
 
@@ -98,7 +112,7 @@ class FirebaseAuthDataSource {
 
   Future<void> sendPasswordReset({required String email}) async {
     final actionCodeSettings = ActionCodeSettings(
-      url: 'https://physiotrack-3c293.web.app/password-reset-success',
+      url: 'https://physiotrack-3c293.web.app/#/password-reset-success',
       handleCodeInApp: false,
       androidPackageName: 'com.example.physiotrack_app',
     );

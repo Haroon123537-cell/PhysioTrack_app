@@ -131,4 +131,8 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> sendPasswordReset({required String email}) {
     return authDataSource.sendPasswordReset(email: email);
   }
+
+  Future<void> changePassword({required String newPassword}) {
+    return authDataSource.changePassword(newPassword);
+  }
 }
