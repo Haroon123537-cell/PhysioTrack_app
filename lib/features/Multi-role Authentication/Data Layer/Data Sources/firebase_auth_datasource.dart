@@ -64,13 +64,22 @@ class FirebaseAuthDataSource {
   // =========================================
   // CHANGE PASSWORD
   // =========================================
-
-  Future<void> changePassword(String newPassword) async {
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
     final user = _firebaseAuth.currentUser;
 
-    if (user == null) {
+    if (user == null || user.email == null) {
       throw Exception('No authenticated user found.');
     }
+
+    final credential = EmailAuthProvider.credential(
+      email: user.email!,
+      password: currentPassword,
+    );
+
+    await user.reauthenticateWithCredential(credential);
 
     await user.updatePassword(newPassword);
   }

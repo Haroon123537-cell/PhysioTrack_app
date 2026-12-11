@@ -133,7 +133,13 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> changePassword({required String newPassword}) {
-    return authDataSource.changePassword(newPassword);
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) {
+    return authDataSource.changePassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    );
   }
 }

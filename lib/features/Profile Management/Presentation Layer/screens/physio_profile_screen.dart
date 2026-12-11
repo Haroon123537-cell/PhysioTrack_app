@@ -1,4 +1,4 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/bottom_bar.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/profile_avatar.dart';
@@ -10,9 +10,13 @@ import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/core/theme/app_text_style.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/State%20Management/auth_provider.dart';
+
 //import 'package:physiotrack_app/features/Profile%20Management/Domain%20Layer/Entities/profile_entity.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Domain%20Layer/Entities/physio_profile_entity.dart';
+import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/Widgets/change_pass_popup.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/Widgets/profile_edit.dart';
+import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/Widgets/signout_confirmation_dialog.dart';
 import 'package:physiotrack_app/features/Profile%20Management/State%20Management/profile_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -40,6 +44,58 @@ class _PhysioProfileScreenState extends State<PhysioProfileScreen> {
     BottomNavItem(label: "Library", icon: Icons.bar_chart_outlined),
     BottomNavItem(label: "Profile", icon: Icons.person),
   ];
+
+  void openChangePassword() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => ChangePassPopup(
+        onUpdate: (currentPassword, newPassword) async {
+          final authProvider = context.read<AuthProvider>();
+
+          return await authProvider.changePassword(
+            currentPassword: currentPassword,
+            newPassword: newPassword,
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> signOut() async {
+    // Show confirmation dialog
+    final confirmed = await SignOutConfirmationDialog.show(context);
+
+    if (confirmed != true || !mounted) return;
+
+    // Show loading indicator
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(
+        child: CircularProgressIndicator(color: Color(0xFF00A889)),
+      ),
+    );
+
+    // Call existing AuthProvider
+    final authProvider = context.read<AuthProvider>();
+    final success = await authProvider.logoutUser();
+
+    if (!mounted) return;
+
+    // Close loading indicator
+    Navigator.pop(context);
+
+    if (success) {
+      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authProvider.errorMessage ?? 'Sign out failed.'),
+        ),
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -545,9 +601,9 @@ class _PhysioProfileScreenState extends State<PhysioProfileScreen> {
                                   MediaQuery.sizeOf(context).width,
                                 ),
                               ),
-                              onTap: () {
-                                // Change password functionality will be added later.
-                              },
+                              onTap: openChangePassword,
+
+                              // Change password functionality will be added later.
                             ),
 
                             const Divider(
@@ -609,23 +665,27 @@ class _PhysioProfileScreenState extends State<PhysioProfileScreen> {
                           style: AppButtonTheme.primary(
                             horizontalPadding: buttonpadding,
                           ),
-                          onPressed: () {},
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.logout,
-                                color: AppColors.textfieldfilledColor,
-                                size: AppDimensions.dashboardIconSize(
-                                  MediaQuery.sizeOf(context).width,
+                          onPressed: signOut,
+                          child: Center(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.logout,
+                                  color: AppColors.textfieldfilledColor,
+                                  size: AppDimensions.dashboardIconSize(
+                                    MediaQuery.sizeOf(context).width,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              ResponsiveText(
-                                text: "Log Out",
-                                type: AppTextType.button,
-                                customStyle: CommonTextStyles.primaryButton,
-                              ),
-                            ],
+                                const SizedBox(width: 8),
+                                ResponsiveText(
+                                  text: "Log Out",
+                                  type: AppTextType.button,
+                                  customStyle: CommonTextStyles.primaryButton,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

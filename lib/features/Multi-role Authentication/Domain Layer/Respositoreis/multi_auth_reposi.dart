@@ -30,5 +30,8 @@ abstract class AuthRepository {
   // Send password reset email
   Future<void> sendPasswordReset({required String email});
 
-  Future<void> changePassword({required String newPassword});
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
 }

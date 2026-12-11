@@ -1,16 +1,20 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/bottom_bar.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/profile_avatar.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/profile_card.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
+import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/core/theme/app_text_style.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/State%20Management/auth_provider.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Domain%20Layer/Entities/profile_entity.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Domain%20Layer/Entities/patient_profile_entity.dart';
+import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/Widgets/change_pass_popup.dart';
+import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/Widgets/signout_confirmation_dialog.dart';
 import 'package:physiotrack_app/features/Profile%20Management/State%20Management/profile_provider.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/Widgets/profile_edit.dart';
 import 'package:provider/provider.dart';
@@ -38,6 +42,57 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
     BottomNavItem(label: "Progress", icon: Icons.bar_chart_outlined),
     BottomNavItem(label: "Profile", icon: Icons.person),
   ];
+  void openChangePassword() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => ChangePassPopup(
+        onUpdate: (currentPassword, newPassword) async {
+          final authProvider = context.read<AuthProvider>();
+
+          return await authProvider.changePassword(
+            currentPassword: currentPassword,
+            newPassword: newPassword,
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> signOut() async {
+    // Show confirmation dialog
+    final confirmed = await SignOutConfirmationDialog.show(context);
+
+    if (confirmed != true || !mounted) return;
+
+    // Show loading indicator
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(
+        child: CircularProgressIndicator(color: Color(0xFF00A889)),
+      ),
+    );
+
+    // Call existing AuthProvider
+    final authProvider = context.read<AuthProvider>();
+    final success = await authProvider.logoutUser();
+
+    if (!mounted) return;
+
+    // Close loading indicator
+    Navigator.pop(context);
+
+    if (success) {
+      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authProvider.errorMessage ?? 'Sign out failed.'),
+        ),
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -133,6 +188,14 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+
+    final buttonPadding = width < 600
+        ? AppSpacing.mobileLargeSpace
+        : width < 1024
+        ? AppSpacing.tabletLargeSpace
+        : AppSpacing.webLargeSpace;
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
@@ -534,9 +597,9 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                                   MediaQuery.sizeOf(context).width,
                                 ),
                               ),
-                              onTap: () {
-                                // Download functionality will be added later.
-                              },
+                              onTap: openChangePassword,
+
+                              // Download functionality will be added later.
                             ),
                           ],
                         ),
@@ -552,7 +615,10 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: () {},
+                          style: AppButtonTheme.primary(
+                            horizontalPadding: buttonPadding,
+                          ),
+                          onPressed: signOut,
                           child: ResponsiveText(
                             text: "Sign Out",
                             type: AppTextType.button,

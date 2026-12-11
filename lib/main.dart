@@ -8,6 +8,7 @@ import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Pre
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Data%20Layer/Data%20Sources/firebase_auth_datasource.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Data%20Layer/Data%20Sources/firestore_user_profile.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Data%20Layer/Repositories/auth_repository_impl.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/change_pass.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/check_email.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/get_user_data.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/login_user.dart';
@@ -61,6 +62,7 @@ void main() async {
   final checkEmailVerification = CheckEmail(authRepository);
   final sendEmailVerification = SendVerifyLink(authRepository);
   final sendPasswordReset = PassReset(authRepository);
+  final changePass = ChangePass(repository: authRepository);
 
   runApp(
     MultiProvider(
@@ -74,6 +76,7 @@ void main() async {
             checkEmailVerification: checkEmailVerification,
             sendEmailVerification: sendEmailVerification,
             sendPasswordReset: sendPasswordReset,
+            changePass: changePass,
           ),
         ),
         ChangeNotifierProvider(

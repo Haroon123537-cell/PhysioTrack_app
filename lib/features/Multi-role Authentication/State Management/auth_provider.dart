@@ -4,6 +4,7 @@ import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20La
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/get_user_data.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/send_verify_link.dart';
 
+import '../Domain Layer/Usecase/change_pass.dart';
 import '../Domain Layer/Usecase/register_user.dart';
 import '../Domain Layer/Usecase/login_user.dart';
 import '../Domain Layer/Usecase/logout_user.dart';
@@ -11,6 +12,7 @@ import '../Domain Layer/Usecase/logout_user.dart';
 class AuthProvider extends ChangeNotifier {
   // Use Cases
   final RegisterUser _registerUser;
+  final ChangePass _changePass;
   final LoginUser _loginUser;
   final LogoutUser _logoutUser;
   final GetCurrentUser _getCurrentUser;
@@ -21,6 +23,7 @@ class AuthProvider extends ChangeNotifier {
 
   AuthProvider({
     required this._registerUser,
+    required this._changePass,
     required this._loginUser,
     required this._logoutUser,
     required this._getCurrentUser,
@@ -215,6 +218,20 @@ class AuthProvider extends ChangeNotifier {
   void clearPasswordResetPending() {
     isPasswordResetPending = false;
     notifyListeners();
+  }
+
+  // 7. Change Password
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) {
+    return _runSimpleAction(
+      () => _changePass(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      ),
+      'Password changed successfully.',
+    );
   }
 
   // 8. Initialize Authentication when App Starts
