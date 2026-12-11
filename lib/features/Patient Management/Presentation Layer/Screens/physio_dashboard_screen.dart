@@ -1,16 +1,375 @@
 import 'package:flutter/material.dart';
+import 'package:physiotrack_app/core/Reusable_widgets/bottom_bar.dart';
+import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
+import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
+import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
+import 'package:physiotrack_app/core/theme/app_dimensions.dart';
+import 'package:physiotrack_app/core/theme/app_spacing.dart';
+import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/dashboard_summary_card.dart';
 
 class PhysioDashboardScreen extends StatefulWidget {
-  const new({super.key});
+  const PhysioDashboardScreen({super.key});
 
   @override
   State<PhysioDashboardScreen> createState() => _PhysioDashboardScreenState();
 }
 
 class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
+  final ScrollController _scrollController = ScrollController();
+  int selectedFilter = 0;
+  static const patientNavItems = [
+    BottomNavItem(label: 'Home', icon: Icons.home_outlined),
+    BottomNavItem(label: 'Plans', icon: Icons.assignment_outlined),
+    BottomNavItem(label: 'Library', icon: Icons.bar_chart_outlined),
+    BottomNavItem(label: 'Profile', icon: Icons.person),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(backgroundColor: AppColors.backgroundColor);
+    final width = MediaQuery.sizeOf(context).width;
+
+    final buttonWidth = width < 600
+        ? 155.0
+        : width < 1024
+        ? 200.0
+        : 220.0;
+
+    final buttonPadding = width < 600
+        ? AppSpacing.mobileSmallSpace
+        : width < 1024
+        ? AppSpacing.tabletSmallSpace
+        : AppSpacing.webSmallSpace;
+
+    return Scaffold(
+      backgroundColor: AppColors.backgroundColor,
+      appBar: AppBar(
+        centerTitle: true,
+        title: ResponsiveText(
+          text: 'PhysioTrack',
+          type: AppTextType.sectionHeading,
+          customStyle: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: AppColors.primaryColor,
+          ),
+        ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              // Handle notification button press
+            },
+            icon: Icon(Icons.notifications_none),
+            color: AppColors.textColor,
+            iconSize: AppDimensions.dashboardIconSize(
+              MediaQuery.of(context).size.width,
+            ),
+          ),
+          ResponsiveGap(
+            mobile: AppSpacing.mobileSmallSpace,
+            tablet: AppSpacing.tabletSmallSpace,
+            web: AppSpacing.webSmallSpace,
+          ),
+
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: AppColors.backgroundColor,
+            child: const Icon(Icons.person, color: AppColors.primaryColor),
+          ),
+          ResponsiveGap(
+            mobile: AppSpacing.mobileSmallSpace,
+            tablet: AppSpacing.tabletSmallSpace,
+            web: AppSpacing.webSmallSpace,
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Scrollbar(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileMediumSpace,
+                    tablet: AppSpacing.tabletMediumSpace,
+                    web: AppSpacing.webMediumSpace,
+                  ),
+                  ResponsiveText(
+                    text: "Welcome,",
+                    type: AppTextType.sectionHeading,
+                    //customStyle: TextStyle(color: AppColors.textColor),
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileVerySmallSpace,
+                    tablet: AppSpacing.tabletVerySmallSpace,
+                    web: AppSpacing.webVerySmallSpace,
+                  ),
+                  ResponsiveText(
+                    text: "Dr. Muhammed Haroon !",
+                    type: AppTextType.mainHeading,
+                    //customStyle: TextStyle(color: AppColors.textColor),
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileVerySmallSpace,
+                    tablet: AppSpacing.tabletVerySmallSpace,
+                    web: AppSpacing.webVerySmallSpace,
+                  ),
+                  ResponsiveText(
+                    text: "Helping patients recover, one step at a time",
+                    type: AppTextType.body,
+                    customStyle: TextStyle(color: AppColors.textColor),
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileSmallSpace,
+                    tablet: AppSpacing.tabletSmallSpace,
+                    web: AppSpacing.webSmallSpace,
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DashboardSummaryCard(
+                          title: 'Total Patients',
+                          value: '12',
+                          description: '11 Existing • 1 New',
+                          icon: Icons.people_outline,
+                          iconColor: const Color(0xFF008F70),
+                          iconBackgroundColor: AppColors.primaryColor
+                              .withOpacity(0.1),
+                        ),
+                      ),
+
+                      const SizedBox(width: 12),
+
+                      Expanded(
+                        child: DashboardSummaryCard(
+                          title: 'Active Plans',
+                          value: '8',
+                          description:
+                              'Rehabilitation plans currently in progress',
+                          icon: Icons.assignment_outlined,
+                          iconColor: AppColors.secondaryColor,
+                          iconBackgroundColor: const Color(0xFFE2F2FA),
+                        ),
+                      ),
+                    ],
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileSmallSpace,
+                    tablet: AppSpacing.tabletSmallSpace,
+                    web: AppSpacing.webSmallSpace,
+                  ),
+                  Card(
+                    color: AppColors.surfaceColor,
+                    child: Padding(
+                      padding: EdgeInsets.all(AppSpacing.mobileSmallSpace),
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        minTileHeight: 90,
+
+                        leading: Container(
+                          height: 56,
+                          width: 56,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryColor.withOpacity(0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.monitor_heart_outlined,
+                            color: AppColors.primaryColor,
+                            size: 30,
+                          ),
+                        ),
+
+                        title: ResponsiveText(
+                          text: 'Overall Exercise Completion',
+                          type: AppTextType.sectionHeading,
+                        ),
+
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ResponsiveText(
+                              text: '78%',
+                              type: AppTextType.mainHeading,
+                            ),
+
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileVerySmallSpace,
+                              tablet: AppSpacing.tabletVerySmallSpace,
+                              web: AppSpacing.webVerySmallSpace,
+                            ),
+
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(20),
+                              child: LinearProgressIndicator(
+                                value: 0.78,
+                                minHeight: 10,
+                                backgroundColor: AppColors.borderColor,
+                                valueColor: const AlwaysStoppedAnimation<Color>(
+                                  AppColors.primaryColor,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        trailing: Icon(
+                          Icons.chevron_right,
+                          color: AppColors.textColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileSmallSpace,
+                    tablet: AppSpacing.tabletSmallSpace,
+                    web: AppSpacing.webSmallSpace,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: ResponsiveText(
+                          text: 'Assigned Patients',
+                          type: AppTextType.sectionHeading,
+                        ),
+                      ),
+                      SizedBox(
+                        width: buttonWidth,
+                        child: ElevatedButton(
+                          onPressed: () {},
+                          style: AppButtonTheme.secondary(
+                            horizontalPadding: buttonPadding,
+                          ),
+                          child: ResponsiveText(
+                            text: '+ Assign New plans',
+                            type: AppTextType.body,
+                            customStyle: TextStyle(
+                              color: AppColors.primaryColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileSmallSpace,
+                    tablet: AppSpacing.tabletSmallSpace,
+                    web: AppSpacing.webSmallSpace,
+                  ),
+                  Row(
+                    children: List.generate(3, (index) {
+                      final labels = ['All (12)', 'Existing (11)', 'New (1)'];
+                      final isSelected = selectedFilter == index;
+
+                      return Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            right: index == 2
+                                ? 0
+                                : AppSpacing.mobileVerySmallSpace,
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () {
+                              setState(() {
+                                selectedFilter = index;
+                              });
+                            },
+                            child: Container(
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? AppColors.primaryColor
+                                    : AppColors.surfaceColor,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? AppColors.primaryColor
+                                      : AppColors.borderColor,
+                                ),
+                              ),
+                              alignment: Alignment.center,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  ResponsiveText(
+                                    text: labels[index],
+                                    type: AppTextType.body,
+                                    customStyle: TextStyle(
+                                      color: isSelected
+                                          ? Colors.white
+                                          : AppColors.textColor,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+
+                                  if (index == 2) ...[
+                                    const SizedBox(width: 5),
+                                    Container(
+                                      height: 8,
+                                      width: 8,
+                                      decoration: const BoxDecoration(
+                                        color: Colors.red,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileMediumSpace,
+                    tablet: AppSpacing.tabletMediumSpace,
+                    web: AppSpacing.webMediumSpace,
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextField(
+                      decoration: InputDecoration(
+                        prefixIcon: Icon(Icons.search),
+                        hintText: 'Search patients by name..',
+                        hintStyle: TextStyle(),
+                      ),
+                    ),
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileSmallSpace,
+                    tablet: AppSpacing.tabletSmallSpace,
+                    web: AppSpacing.webSmallSpace,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+
+      bottomNavigationBar: AppBottomNavigationBar(
+        items: patientNavItems,
+        selectedIndex: 0,
+        onItemSelected: (index) {},
+      ),
+    );
   }
 }
