@@ -7,6 +7,7 @@ import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/dashboard_summary_card.dart';
+import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/patient_list_tiles.dart';
 
 class PhysioDashboardScreen extends StatefulWidget {
   const PhysioDashboardScreen({super.key});
@@ -23,6 +24,17 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
     BottomNavItem(label: 'Plans', icon: Icons.assignment_outlined),
     BottomNavItem(label: 'Library', icon: Icons.bar_chart_outlined),
     BottomNavItem(label: 'Profile', icon: Icons.person),
+  ];
+
+  final patients = [
+    {
+      'name': 'Ayesha Khan',
+      'gender': 'Female',
+      'age': 28,
+      'condition': 'Knee Injury (ACL Rehab)',
+      'status': 'Existing',
+      'progress': 85,
+    },
   ];
 
   @override
@@ -147,7 +159,7 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                           icon: Icons.people_outline,
                           iconColor: const Color(0xFF008F70),
                           iconBackgroundColor: AppColors.primaryColor
-                              .withOpacity(0.1),
+                              .withValues(alpha: 0.1),
                         ),
                       ),
 
@@ -183,7 +195,9 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                           height: 56,
                           width: 56,
                           decoration: BoxDecoration(
-                            color: AppColors.primaryColor.withOpacity(0.1),
+                            color: AppColors.primaryColor.withValues(
+                              alpha: 0.1,
+                            ),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -357,6 +371,23 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                     mobile: AppSpacing.mobileSmallSpace,
                     tablet: AppSpacing.tabletSmallSpace,
                     web: AppSpacing.webSmallSpace,
+                  ),
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: patients.length,
+                    itemBuilder: (context, index) {
+                      final patient = patients[index];
+
+                      return PatientListTile(
+                        name: patient['name'] as String,
+                        gender: patient['gender'] as String,
+                        age: patient['age'] as int,
+                        condition: patient['condition'] as String,
+                        status: patient['status'] as String,
+                        progress: patient['progress'] as int?,
+                      );
+                    },
                   ),
                 ],
               ),

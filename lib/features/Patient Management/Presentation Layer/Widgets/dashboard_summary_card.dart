@@ -8,21 +8,27 @@ import 'package:physiotrack_app/core/theme/app_text_style.dart';
 class DashboardSummaryCard extends StatelessWidget {
   final String title;
   final String value;
-  final String description;
+  final String? description;
   final IconData icon;
   final Color iconColor;
   final Color iconBackgroundColor;
   final VoidCallback? onTap;
 
+  // Optional progress indicator
+  final bool showProgress;
+  final double progressValue;
+
   const DashboardSummaryCard({
     super.key,
     required this.title,
     required this.value,
-    required this.description,
+    this.description,
     required this.icon,
     required this.iconColor,
     required this.iconBackgroundColor,
     this.onTap,
+    this.showProgress = false,
+    this.progressValue = 0.0,
   });
 
   @override
@@ -70,25 +76,47 @@ class DashboardSummaryCard extends StatelessWidget {
                       tablet: AppSpacing.tabletSmallSpace,
                       web: AppSpacing.webSmallSpace,
                     ),
+
                     ResponsiveText(text: value, type: AppTextType.mainHeading),
 
-                    ResponsiveGap(
-                      mobile: AppSpacing.mobileVerySmallSpace,
-                      tablet: AppSpacing.tabletVerySmallSpace,
-                      web: AppSpacing.webVerySmallSpace,
-                    ),
-
-                    Text(
-                      description,
-                      style: CommonTextStyles.smallBody.copyWith(
-                        color: AppColors.textColor,
+                    // Optional description
+                    if (description != null) ...[
+                      ResponsiveGap(
+                        mobile: AppSpacing.mobileVerySmallSpace,
+                        tablet: AppSpacing.tabletVerySmallSpace,
+                        web: AppSpacing.webVerySmallSpace,
                       ),
-                    ),
+                      Text(
+                        description!,
+                        style: CommonTextStyles.smallBody.copyWith(
+                          color: AppColors.textColor,
+                        ),
+                      ),
+                    ],
+
+                    // Optional progress indicator
+                    if (showProgress) ...[
+                      ResponsiveGap(
+                        mobile: AppSpacing.mobileVerySmallSpace,
+                        tablet: AppSpacing.tabletVerySmallSpace,
+                        web: AppSpacing.webVerySmallSpace,
+                      ),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: LinearProgressIndicator(
+                          value: progressValue.clamp(0.0, 1.0),
+                          minHeight: 8,
+                          backgroundColor: AppColors.borderColor,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            AppColors.primaryColor,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
 
-              // Arrow
               Icon(Icons.chevron_right, color: AppColors.textColor, size: 26),
             ],
           ),
