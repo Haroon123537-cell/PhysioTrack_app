@@ -1,12 +1,15 @@
-import 'package:fl_chart/fl_chart.dart';
+//import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
+import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
+import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
-import 'package:physiotrack_app/core/theme/app_text_style.dart';
+//import 'package:physiotrack_app/core/theme/app_text_style.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/dashboard_summary_card.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/pain_progression_chart.dart';
+import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/recent_activity_card.dart';
 
 class PatientDetailsScreen extends StatefulWidget {
   const PatientDetailsScreen({super.key});
@@ -51,6 +54,14 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
           text: "Patient Details",
           type: AppTextType.sectionHeading,
         ),
+        actions: [
+          IconButton(
+            color: AppColors.textColor,
+            onPressed: () {},
+            icon: Icon(Icons.person_remove_outlined),
+          ),
+          SizedBox(width: 10),
+        ],
       ),
 
       body: SafeArea(
@@ -377,9 +388,40 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                     tablet: AppSpacing.tabletSmallSpace,
                     web: AppSpacing.webSmallSpace,
                   ),
-                  ResponsiveText(
-                    text: 'Assigned Rehabilition Plan',
-                    type: AppTextType.sectionHeading,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      ResponsiveText(
+                        text: 'Assigned Rehabilition Plan',
+                        type: AppTextType.sectionHeading,
+                      ),
+                      TextButton(
+                        onPressed: () {},
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ResponsiveText(
+                              text: 'View Plan',
+                              type: AppTextType.button,
+                              customStyle: TextStyle(
+                                color: AppColors.secondaryColor,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.chevron_right,
+                              color: AppColors.textColor,
+                              size: 22,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileVerySmallSpace,
+                    tablet: AppSpacing.tabletVerySmallSpace,
+                    web: AppSpacing.webVerySmallSpace,
                   ),
 
                   SizedBox(
@@ -444,9 +486,62 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                     tablet: AppSpacing.tabletSmallSpace,
                     web: AppSpacing.webSmallSpace,
                   ),
-                  ResponsiveText(
-                    text: 'Recent Activity',
-                    type: AppTextType.sectionHeading,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      ResponsiveText(
+                        text: 'Recent Activity',
+                        type: AppTextType.sectionHeading,
+                      ),
+                      TextButton(
+                        onPressed: () {},
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ResponsiveText(
+                              text: 'View All',
+                              type: AppTextType.button,
+                              customStyle: TextStyle(
+                                color: AppColors.secondaryColor,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.chevron_right,
+                              color: AppColors.textColor,
+                              size: 22,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileVerySmallSpace,
+                    tablet: AppSpacing.tabletVerySmallSpace,
+                    web: AppSpacing.webVerySmallSpace,
+                  ),
+
+                  RecentActivityCard(
+                    activities: const [
+                      RecentActivityItem(
+                        exerciseName: 'Quadriceps Set',
+                        dateTime: '12 Oct 2026, 10:30 AM',
+                        difficulty: 'Easy',
+                        painScore: '3/10',
+                      ),
+                      RecentActivityItem(
+                        exerciseName: 'Straight Leg Raise',
+                        dateTime: '12 Oct 2026, 10:15 AM',
+                        difficulty: 'Medium',
+                        painScore: '4/10',
+                      ),
+                    ],
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileLargeSpace,
+                    tablet: AppSpacing.tabletLargeSpace,
+                    web: AppSpacing.webLargeSpace,
                   ),
 
                   // Pain Progression Chart
@@ -456,7 +551,66 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
           ),
         ),
       ),
-      //bottomNavigationBar: BottomNavigationBar(items: items),
+
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          color: AppColors.surfaceColor,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                // Export PDF - Secondary Button
+                Expanded(
+                  child: SizedBox(
+                    height: AppDimensions.largeButtonHeight,
+                    child: ElevatedButton.icon(
+                      onPressed: () {},
+                      icon: const Icon(Icons.description_outlined),
+                      label: ResponsiveText(
+                        text: 'Export PDF',
+                        type: AppTextType.label,
+                        customStyle: TextStyle(color: AppColors.primaryColor),
+                      ),
+                      style: AppButtonTheme.secondary(
+                        horizontalPadding:
+                            AppButtonTheme.horizontalPaddingForWidth(
+                              MediaQuery.sizeOf(context).width,
+                            ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                // Assign New Plan - Primary Button
+                Expanded(
+                  child: SizedBox(
+                    height: AppDimensions.largeButtonHeight,
+                    child: ElevatedButton.icon(
+                      onPressed: () {},
+                      icon: const Icon(Icons.add),
+                      label: ResponsiveText(
+                        text: 'Assign New Plan',
+                        type: AppTextType.label,
+                        customStyle: TextStyle(
+                          color: AppColors.buttonTextColor,
+                        ),
+                      ),
+                      style: AppButtonTheme.primary(
+                        horizontalPadding:
+                            AppButtonTheme.horizontalPaddingForWidth(
+                              MediaQuery.sizeOf(context).width,
+                            ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
