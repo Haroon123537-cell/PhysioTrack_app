@@ -9,6 +9,8 @@ import 'package:physiotrack_app/core/theme/app_spacing.dart';
 //import 'package:physiotrack_app/core/theme/app_text_style.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/dashboard_summary_card.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/pain_progression_chart.dart';
+import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/patient_recent_activity.dart';
+import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/plan_details_popup.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/recent_activity_card.dart';
 
 class PatientDetailsScreen extends StatefulWidget {
@@ -179,8 +181,8 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                                     vertical: AppSpacing.mobileSmallSpace,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.primaryColor.withOpacity(
-                                      0.1,
+                                    color: AppColors.primaryColor.withValues(
+                                      alpha: 0.1,
                                     ),
                                     borderRadius: BorderRadius.circular(20),
                                   ),
@@ -396,7 +398,12 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                         type: AppTextType.sectionHeading,
                       ),
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder: (context) => const PatientPlanDetails(),
+                          );
+                        },
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -466,7 +473,9 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                             vertical: AppSpacing.mobileSmallSpace,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.primaryColor.withOpacity(0.1),
+                            color: AppColors.primaryColor.withValues(
+                              alpha: 0.1,
+                            ),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: ResponsiveText(
@@ -494,7 +503,30 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                         type: AppTextType.sectionHeading,
                       ),
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder: (context) => PatientRecentActivity(
+                              totalRecords: 28,
+                              planDuration: '10 Oct 2026 – 30 Oct 2026',
+                              activities: const [
+                                RecentActivityItem(
+                                  exerciseName: 'Quadriceps Set',
+                                  dateTime: '12 Oct 2026, 10:30 AM',
+                                  difficulty: 'Easy',
+                                  painScore: '3/10',
+                                ),
+                                RecentActivityItem(
+                                  exerciseName: 'Straight Leg Raise',
+                                  dateTime: '12 Oct 2026, 10:15 AM',
+                                  difficulty: 'Medium',
+                                  painScore: '4/10',
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
