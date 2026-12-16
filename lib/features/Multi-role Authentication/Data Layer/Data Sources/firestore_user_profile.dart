@@ -62,4 +62,17 @@ class FirestoreUserDataSource {
       'isEmailVerified': isVerified,
     });
   }
+
+  Future<void> saveFcmToken({
+    required String userId,
+    required String token,
+  }) async {
+    try {
+      await FirebaseFirestore.instance.collection('users').doc(userId).update({
+        'fcmToken': token,
+      });
+    } catch (e) {
+      throw Exception('Failed to save FCM token: $e');
+    }
+  }
 }

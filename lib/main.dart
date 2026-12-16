@@ -24,6 +24,7 @@ import 'package:physiotrack_app/features/Multi-role%20Authentication/State%20Man
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/patient_details_screen.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/physio_dashboard_screen.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Data%20Layer/Repositories/profile_repository_impl.dart';
+import 'package:physiotrack_app/features/Profile%20Management/Domain%20Layer/Respositoreis/profile_repository.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Domain%20Layer/Usecase/get_profile_data.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Domain%20Layer/Usecase/update_profile_data.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/patient_profile_screen.dart';
@@ -45,14 +46,18 @@ import 'firebase_options.dart';
 
 import 'package:physiotrack_app/splash_screen.dart' show SplashScreen;
 
+//import 'package:firebase_messaging/firebase_messaging.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
+  final firestoreUserDataSource = FirestoreUserDataSource();
+
   final authRepository = AuthRepositoryImpl(
     authDataSource: FirebaseAuthDataSource(),
-    firestoreDataSource: FirestoreUserDataSource(),
+    firestoreDataSource: firestoreUserDataSource,
   );
 
   final getCurrentUser = GetCurrentUser(authRepository);
@@ -77,19 +82,18 @@ void main() async {
             sendEmailVerification: sendEmailVerification,
             sendPasswordReset: sendPasswordReset,
             changePass: changePass,
+            firestoreUserDataSource: firestoreUserDataSource,
           ),
         ),
         ChangeNotifierProvider(
           create: (_) {
-            final firestoreDataSource = FirestoreUserDataSource();
-
-            final repository = ProfileRepositoryImpl(
-              firestoreDataSource: firestoreDataSource,
-            );
-
             return ProfileProvider(
-              getProfileData: GetProfileData(repository),
-              updateProfileData: UpdateProfileData(repository),
+              getProfileData: GetProfileData(
+                authRepository as ProfileRepository,
+              ),
+              updateProfileData: UpdateProfileData(
+                authRepository as ProfileRepository,
+              ),
             );
           },
         ),

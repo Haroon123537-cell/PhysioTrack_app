@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Data%20Layer/Data%20Sources/firestore_user_profile.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Entities/user.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/check_email.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/get_user_data.dart';
@@ -20,8 +24,15 @@ class AuthProvider extends ChangeNotifier {
   final SendVerifyLink _sendEmailVerification;
   final dynamic _sendPasswordReset;
   bool isPasswordResetPending = false;
+  final FirestoreUserDataSource _firestoreUserDataSource;
+
+  StreamSubscription<String>? _tokenSubscription;
+
+  static const String _webVapidKey =
+      'BGSb0pnmUD60li9FtjnzAXWQCsv2nq7HLIu__FVSVyZfZPQRgixbPR2feg0dzFrfnYr17Pdga53he0Biilpw35k';
 
   AuthProvider({
+    required this._firestoreUserDataSource,
     required this._registerUser,
     required this._changePass,
     required this._loginUser,
@@ -44,6 +55,12 @@ class AuthProvider extends ChangeNotifier {
   bool get isAuthenticated => currentUser != null && isEmailVerified;
 
   // Common Helper Methods
+
+  @override
+  void dispose() {
+    _tokenSubscription?.cancel();
+    super.dispose();
+  }
 
   void _setLoading(bool value) {
     isLoading = value;
@@ -148,6 +165,7 @@ class AuthProvider extends ChangeNotifier {
       }
 
       currentUser = await _getCurrentUser() ?? currentUser;
+      await saveUserFcmToken();
 
       successMessage = 'Login successful.';
       return true;
@@ -248,6 +266,7 @@ class AuthProvider extends ChangeNotifier {
 
         if (isEmailVerified) {
           currentUser = await _getCurrentUser() ?? currentUser;
+          await saveUserFcmToken();
         }
       } else {
         isEmailVerified = false;
@@ -257,5 +276,41 @@ class AuthProvider extends ChangeNotifier {
     } finally {
       _setLoading(false);
     }
+  }
+
+  Future<void> saveUserFcmToken() async {
+    if (currentUser == null) return;
+
+    await FirebaseMessaging.instance.requestPermission();
+
+    final token = await FirebaseMessaging.instance.getToken(
+      vapidKey: kIsWeb ? _webVapidKey : null,
+    );
+
+    if (token != null) {
+      await _firestoreUserDataSource.saveFcmToken(
+        userId: currentUser!.id,
+        token: token,
+      );
+    }
+
+    // Listen for token changes
+
+    _tokenSubscription ??= FirebaseMessaging.instance.onTokenRefresh.listen((
+      newToken,
+    ) async {
+      final user = currentUser;
+
+      if (user != null) {
+        try {
+          await _firestoreUserDataSource.saveFcmToken(
+            userId: user.id,
+            token: newToken,
+          );
+        } catch (e) {
+          debugPrint('Failed to update FCM token: $e');
+        }
+      }
+    });
   }
 }

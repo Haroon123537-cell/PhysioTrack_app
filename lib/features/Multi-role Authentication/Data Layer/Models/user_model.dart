@@ -44,7 +44,7 @@ class UserModel extends AppUser {
       email: map['email'] as String,
       phoneNumber: map['phoneNumber'] as String,
       role: userRole,
-      profilePicture: map['profilepicture'] as String?,
+      profilePicture: map['profilePicture'] as String?,
       qualification: map['qualification'] as String?,
       specialization: map['specialization'] as String?,
       isEmailVerified: map['isEmailVerified'] as bool? ?? false,
