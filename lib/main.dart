@@ -110,11 +110,11 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       theme: AppTheme.lightTheme,
 
-      initialRoute: '/physio_dashboard',
+      initialRoute: '/login',
       routes: {
         '/password-reset-success': (context) =>
             const PasswordResetCompletionScreen(),
-        '/test_patient_home_screen': (context) => const TestPatientHomeScreen(),
+        '/patient_home_screen': (context) => const PatientHomeScreen(),
         '/forget_pass': (context) => const ForgetPasswordScreen(),
         '/patient_detail': (context) => const PatientDetailsScreen(),
         '/physio_dashboard': (context) => const PhysioDashboardScreen(),

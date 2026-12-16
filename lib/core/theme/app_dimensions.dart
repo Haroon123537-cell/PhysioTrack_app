@@ -44,9 +44,9 @@ class AppDimensions {
 
   // Dashboard
   static double dashboardIconSize(double width) {
-    if (width < 600) return 22.0;
-    if (width < 1024) return 22.0;
-    return 24.0;
+    if (width < 600) return 40.0;
+    if (width < 1024) return 40.0;
+    return 45.0;
   }
 
   // Small Action

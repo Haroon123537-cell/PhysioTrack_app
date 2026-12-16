@@ -169,7 +169,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     // Navigate to Patient Dashboard.
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => TestPatientHomeScreen()),
+      MaterialPageRoute(builder: (_) => PatientHomeScreen()),
     );
   }
 

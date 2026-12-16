@@ -78,6 +78,7 @@ flutter:
   assets:
     - assets/images/logo.png
     - assets/images/success_icon.png
+    - assets/images/hand_image.png
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see

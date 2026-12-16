@@ -1,163 +1,269 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:physiotrack_app/core/Reusable_widgets/bottom_bar.dart';
+import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
+import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
+import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
+import 'package:physiotrack_app/core/theme/app_card_theme.dart';
+import 'package:physiotrack_app/core/theme/app_colors.dart';
+import 'package:physiotrack_app/core/theme/app_dimensions.dart';
+import 'package:physiotrack_app/core/theme/app_spacing.dart';
+import 'package:physiotrack_app/core/theme/app_text_style.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Data%20Sources/firestore_user_data_source.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Repositories/physiotherapist_repository_impl.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_physios.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Widgets/request_physio_popup.dart';
 
-class TestPatientHomeScreen extends StatelessWidget {
-  const TestPatientHomeScreen({super.key});
+class PatientHomeScreen extends StatefulWidget {
+  const PatientHomeScreen({super.key});
+
+  @override
+  State<PatientHomeScreen> createState() => _PatientHomeScreenState();
+}
+
+class _PatientHomeScreenState extends State<PatientHomeScreen> {
+  static const patientNavItems = [
+    BottomNavItem(label: 'Home', icon: Icons.home_outlined),
+    BottomNavItem(label: 'Plans', icon: Icons.assignment_outlined),
+    BottomNavItem(label: 'Progress', icon: Icons.bar_chart_outlined),
+    BottomNavItem(label: 'Profile', icon: Icons.person),
+  ];
+  late final GetPhysiotherapists _getPhysiotherapists;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final dataSource = PhysiotherapistDataSource(
+      firestore: FirebaseFirestore.instance,
+    );
+
+    final repository = PhysiotherapistRepositoryImpl(
+      physiotherapistDataSource: dataSource,
+    );
+
+    _getPhysiotherapists = GetPhysiotherapists(repository);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final double width = MediaQuery.of(context).size.width;
+
+    final buttonPadding = width < 600
+        ? AppSpacing.mobileLargeSpace
+        : width < 1024
+        ? AppSpacing.tabletLargeSpace
+        : AppSpacing.webLargeSpace;
     return Scaffold(
-      backgroundColor: const Color(0xFFE8F7F4),
-
+      backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF00A889),
-        foregroundColor: Colors.white,
-        title: const Text(
-          'PhysioTrack',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        backgroundColor: AppColors.surfaceColor,
         centerTitle: true,
+        title: ResponsiveText(
+          text: 'PhysioTrack',
+          type: AppTextType.mainHeading,
+          customStyle: TextStyle(color: AppColors.secondaryColor),
+        ),
+        actions: [
+          IconButton(
+            onPressed: () {},
+            icon: Icon(Icons.notifications_outlined),
+          ),
+        ],
       ),
-
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 20),
-
-            const Text(
-              'Welcome to PhysioTrack! 👋',
-              style: TextStyle(
-                fontSize: 23,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF172B43),
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            const Text(
-              'Your recovery journey starts here.',
-              style: TextStyle(fontSize: 15, color: Color(0xFF172B43)),
-            ),
-
-            const SizedBox(height: 30),
-
-            // Test Status Card
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-              ),
-
-              child: const Column(
+      body: SafeArea(
+        child: Scrollbar(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.check_circle, color: Color(0xFF00A889), size: 40),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileMediumSpace,
+                    tablet: AppSpacing.tabletMediumSpace,
+                    web: AppSpacing.webMediumSpace,
+                  ),
+                  Row(
+                    children: [
+                      ResponsiveText(
+                        text: 'Welcome, ',
+                        type: AppTextType.mainHeading,
+                      ),
+                      const SizedBox(width: 8),
+                      Image.asset(
+                        'assets/images/hand_image.png',
+                        width: AppDimensions.dashboardIconSize(
+                          MediaQuery.of(context).size.width,
+                        ),
+                        height: AppDimensions.dashboardIconSize(
+                          MediaQuery.of(context).size.width,
+                        ),
+                        fit: BoxFit.contain,
+                      ),
+                    ],
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileVerySmallSpace,
+                    tablet: AppSpacing.tabletVerySmallSpace,
+                    web: AppSpacing.webVerySmallSpace,
+                  ),
+                  ResponsiveText(
+                    text: "Let's stay consistent with your recovery",
+                    type: AppTextType.body,
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileMediumSpace,
+                    tablet: AppSpacing.tabletMediumSpace,
+                    web: AppSpacing.webMediumSpace,
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Card(
+                      color: AppCardTheme.theme.color,
+                      surfaceTintColor: AppCardTheme.theme.surfaceTintColor,
+                      elevation: AppCardTheme.theme.elevation,
+                      shadowColor: AppCardTheme.theme.shadowColor,
+                      margin: AppCardTheme.theme.margin,
+                      shape: AppCardTheme.theme.shape,
+                      clipBehavior: AppCardTheme.theme.clipBehavior,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: width < 600
+                              ? AppSpacing.mobileMediumSpace
+                              : width < 1024
+                              ? AppSpacing.tabletMediumSpace
+                              : AppSpacing.webMediumSpace,
+                          vertical: width < 600
+                              ? AppSpacing.mobileMediumSpace
+                              : width < 1024
+                              ? AppSpacing.tabletMediumSpace
+                              : AppSpacing.webMediumSpace,
+                        ),
+                        child: Row(
+                          children: [
+                            // Physiotherapist Avatar
+                            CircleAvatar(
+                              radius: width < 600
+                                  ? 24
+                                  : width < 1024
+                                  ? 28
+                                  : 30,
+                              backgroundColor: AppColors.backgroundColor,
+                              child: Icon(
+                                Icons.medical_services_outlined,
+                                color: AppColors.primaryColor,
+                                size: AppDimensions.dashboardIconSize(width),
+                              ),
+                            ),
 
-                  SizedBox(height: 12),
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileMediumSpace,
+                              tablet: AppSpacing.tabletMediumSpace,
+                              web: AppSpacing.webMediumSpace,
+                              axis: Axis.horizontal,
+                            ),
 
-                  Text(
-                    'Registration Successful!',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF172B43),
+                            // Text Content
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  ResponsiveText(
+                                    text:
+                                        'Get Connected with a Physiotherapist',
+                                    type: AppTextType.sectionHeading,
+                                  ),
+
+                                  ResponsiveGap(
+                                    mobile: AppSpacing.mobileVerySmallSpace,
+                                    tablet: AppSpacing.tabletVerySmallSpace,
+                                    web: AppSpacing.webVerySmallSpace,
+                                  ),
+                                  ResponsiveText(
+                                    text: 'Send a request to your physiotherapist to\nget a personalized rehabilitation plan.',
+                                    type: AppTextType.smallBody,
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileSmallSpace,
+                              tablet: AppSpacing.tabletSmallSpace,
+                              web: AppSpacing.webSmallSpace,
+                              axis: Axis.horizontal,
+                            ),
+
+                            // Request Physiotherapist Button
+                            ElevatedButton.icon(
+                              onPressed: () {
+                                showModalBottomSheet(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
+                                  builder: (context) =>
+                                      RequestPhysiotherapistPopup(
+                                        getPhysiotherapists:
+                                            _getPhysiotherapists,
+                                      ),
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.person_add_alt_1,
+                                size: 18,
+                              ),
+                              label: ResponsiveText(
+                                text: 'Request\nPhysiotherapist',
+                                type: AppTextType.button,
+                                customStyle: TextStyle(
+                                  color: AppColors.surfaceColor,
+                                ),
+                                textAlign: TextAlign.justify,
+                              ),
+                              style: AppButtonTheme.primary(
+                                height: AppDimensions.mediumButtonHeight,
+                                horizontalPadding:
+                                    AppButtonTheme.horizontalPaddingForWidth(
+                                      width,
+                                    ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-
-                  SizedBox(height: 8),
-
-                  Text(
-                    'Your account is ready. '
-                    'You have successfully reached the test dashboard.',
-                    style: TextStyle(fontSize: 14, color: Colors.black54),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileMediumSpace,
+                    tablet: AppSpacing.tabletMediumSpace,
+                    web: AppSpacing.webMediumSpace,
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: AppButtonTheme.primary(
+                        horizontalPadding: buttonPadding,
+                      ),
+                      onPressed: () {},
+                      child: ResponsiveText(
+                        text: "Send today's progress",
+                        type: AppTextType.button,
+                        customStyle: CommonTextStyles.primaryButton,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-
-            const SizedBox(height: 20),
-
-            // Test Feature Cards
-            const Text(
-              'Your Dashboard',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF172B43),
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            _buildCard(
-              Icons.fitness_center,
-              'My Exercises',
-              'Your assigned exercises will appear here.',
-            ),
-
-            const SizedBox(height: 12),
-
-            _buildCard(
-              Icons.assignment,
-              'My Rehabilitation Plan',
-              'Your rehabilitation plan will appear here.',
-            ),
-
-            const SizedBox(height: 12),
-
-            _buildCard(
-              Icons.trending_up,
-              'My Progress',
-              'Your recovery progress will appear here.',
-            ),
-          ],
+          ),
         ),
       ),
-    );
-  }
-
-  Widget _buildCard(IconData icon, String title, String subtitle) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-      ),
-
-      child: Row(
-        children: [
-          Icon(icon, color: const Color(0xFF00A889), size: 30),
-
-          const SizedBox(width: 15),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                    color: Color(0xFF172B43),
-                  ),
-                ),
-
-                const SizedBox(height: 5),
-
-                Text(
-                  subtitle,
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-              ],
-            ),
-          ),
-        ],
+      bottomNavigationBar: AppBottomNavigationBar(
+        items: patientNavItems,
+        selectedIndex: 0,
+        onItemSelected: (index) {},
       ),
     );
   }
