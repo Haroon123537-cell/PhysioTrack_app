@@ -8,7 +8,7 @@ import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 
 class RequestConditionPopup extends StatefulWidget {
-  final Function(String condition) onSubmit;
+  final Future<void> Function(String condition) onSubmit;
 
   const RequestConditionPopup({super.key, required this.onSubmit});
 
@@ -27,7 +27,7 @@ class _RequestConditionPopupState extends State<RequestConditionPopup> {
     super.dispose();
   }
 
-  void _submitRequest() {
+  Future<void> _submitRequest() async {
     final condition = _conditionController.text.trim();
 
     if (condition.isEmpty) {
@@ -37,8 +37,23 @@ class _RequestConditionPopupState extends State<RequestConditionPopup> {
       return;
     }
 
-    widget.onSubmit(condition);
-    Navigator.pop(context);
+    try {
+      await widget.onSubmit(condition);
+
+      if (context.mounted) {
+        // ignore: use_build_context_synchronously
+        Navigator.pop(context);
+      }
+    } catch (error) {
+      if (context.mounted) {
+        // ignore: use_build_context_synchronously
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to send request. Please try again.'),
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -67,7 +82,7 @@ class _RequestConditionPopupState extends State<RequestConditionPopup> {
             ),
 
             // Heading
-            const ResponsiveText(
+            ResponsiveText(
               text: 'Enter Your Condition',
               type: AppTextType.sectionHeading,
             ),
@@ -131,15 +146,18 @@ class _RequestConditionPopupState extends State<RequestConditionPopup> {
               ),
             ),
 
-            const SizedBox(height: 20),
-
+            ResponsiveGap(
+              mobile: AppSpacing.mobileLargeSpace,
+              tablet: AppSpacing.tabletLargeSpace,
+              web: AppSpacing.webLargeSpace,
+            ),
             // Request Button
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: _submitRequest,
                 icon: const Icon(Icons.send_outlined, size: 18),
-                label: const ResponsiveText(
+                label: ResponsiveText(
                   text: 'Request',
                   type: AppTextType.label,
                   customStyle: TextStyle(color: Colors.white),

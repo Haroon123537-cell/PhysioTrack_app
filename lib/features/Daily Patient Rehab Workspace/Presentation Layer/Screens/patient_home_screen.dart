@@ -9,9 +9,12 @@ import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/core/theme/app_text_style.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Data%20Sources/firestore_connection_request_data_source.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Data%20Sources/firestore_user_data_source.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Repositories/connection_request_repository_impl.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Repositories/physiotherapist_repository_impl.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_physios.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/send_connection_request.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Widgets/request_physio_popup.dart';
 
 class PatientHomeScreen extends StatefulWidget {
@@ -203,11 +206,15 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                                   context: context,
                                   isScrollControlled: true,
                                   backgroundColor: Colors.transparent,
-                                  builder: (context) =>
-                                      RequestPhysiotherapistPopup(
-                                        getPhysiotherapists:
-                                            _getPhysiotherapists,
+                                  builder: (context) => RequestPhysiotherapistPopup(
+                                    getPhysiotherapists: _getPhysiotherapists,
+                                    sendConnectionRequest: SendConnectionRequest(
+                                      repository: ConnectionRequestRepositoryImpl(
+                                        dataSource:
+                                            FirestoreConnectionRequestDataSource(),
                                       ),
+                                    ),
+                                  ),
                                 );
                               },
                               icon: const Icon(

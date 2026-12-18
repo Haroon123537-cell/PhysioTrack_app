@@ -1,0 +1,45 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class ConnectionRequestModel {
+  final String id;
+  final String patientId;
+  final String physiotherapistId;
+  final String condition;
+  final String status;
+  final DateTime createdAt;
+
+  const ConnectionRequestModel({
+    required this.id,
+    required this.patientId,
+    required this.physiotherapistId,
+    required this.condition,
+    required this.status,
+    required this.createdAt,
+  });
+
+  // Convert Firestore data into a model
+  factory ConnectionRequestModel.fromMap(
+    Map<String, dynamic> map, {
+    required String id,
+  }) {
+    return ConnectionRequestModel(
+      id: id,
+      patientId: map['patientId'] ?? '',
+      physiotherapistId: map['physiotherapistId'] ?? '',
+      condition: map['condition'] ?? '',
+      status: map['status'] ?? 'pending',
+      createdAt: (map['createdAt'] as Timestamp).toDate(),
+    );
+  }
+
+  // Convert model into Firestore data
+  Map<String, dynamic> toMap() {
+    return {
+      'patientId': patientId,
+      'physiotherapistId': physiotherapistId,
+      'condition': condition,
+      'status': status,
+      'createdAt': Timestamp.fromDate(createdAt),
+    };
+  }
+}

@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
@@ -6,16 +7,23 @@ import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Entities/connection_request.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/send_connection_request.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Widgets/condition_popup.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Entities/user.dart';
 
 import 'package:physiotrack_app/features/Daily Patient Rehab Workspace/Domain Layer/Usecase/get_physios.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 
 class RequestPhysiotherapistPopup extends StatefulWidget {
   final GetPhysiotherapists getPhysiotherapists;
+  final SendConnectionRequest sendConnectionRequest;
 
   const RequestPhysiotherapistPopup({
     super.key,
     required this.getPhysiotherapists,
+    required this.sendConnectionRequest,
   });
 
   @override
@@ -134,6 +142,7 @@ class _RequestPhysiotherapistPopupState
                         itemBuilder: (context, index) {
                           return _PhysiotherapistCard(
                             physiotherapist: physiotherapists[index],
+                            sendConnectionRequest: widget.sendConnectionRequest,
                           );
                         },
                       );
@@ -151,8 +160,12 @@ class _RequestPhysiotherapistPopupState
 
 class _PhysiotherapistCard extends StatelessWidget {
   final AppUser physiotherapist;
+  final SendConnectionRequest sendConnectionRequest;
 
-  const _PhysiotherapistCard({required this.physiotherapist});
+  const _PhysiotherapistCard({
+    required this.physiotherapist,
+    required this.sendConnectionRequest,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -250,7 +263,56 @@ class _PhysiotherapistCard extends StatelessWidget {
             // Request Button
             ElevatedButton.icon(
               onPressed: () {
-                // Request functionality will be implemented later.
+                showDialog(
+                  context: context,
+                  builder: (context) => RequestConditionPopup(
+                    onSubmit: (condition) async {
+                      final patientId = FirebaseAuth.instance.currentUser!.uid;
+                      final physiotherapistId = physiotherapist.id;
+
+                      final request = ConnectionRequest(
+                        id: '',
+                        patientId: patientId,
+                        physiotherapistId: physiotherapistId,
+                        condition: condition,
+                        status: 'pending',
+                        createdAt: DateTime.now(),
+                      );
+
+                      try {
+                        // Save connection request in Firestore
+                        final requestId = await sendConnectionRequest(request);
+
+                        debugPrint('Request saved successfully: $requestId');
+
+                        // Get Firebase authentication token
+                        final user = FirebaseAuth.instance.currentUser!;
+                        final idToken = await user.getIdToken();
+
+                        // Send notification request to Node.js server
+                        final response = await http.post(
+                          Uri.parse('http://localhost:3000/send-connection-notification'),
+                          headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer $idToken',
+                          },
+                          body: jsonEncode({
+                            'requestId': requestId,
+                          }),
+                        );
+
+                        if (response.statusCode == 200) {
+                          debugPrint('Notification sent successfully!');
+                        } else {
+                          debugPrint('Notification failed: ${response.body}');
+                        }
+                      } catch (error) {
+                        debugPrint('Request failed: $error');
+                        rethrow;
+                      }
+                    },
+                  ),
+                );
               },
               icon: const Icon(Icons.send_outlined, size: 16),
               label: ResponsiveText(

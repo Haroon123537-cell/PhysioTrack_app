@@ -1,0 +1,17 @@
+class ConnectionRequest {
+  final String id;
+  final String patientId;
+  final String physiotherapistId;
+  final String condition;
+  final String status;
+  final DateTime createdAt;
+
+  const ConnectionRequest({
+    required this.id,
+    required this.patientId,
+    required this.physiotherapistId,
+    required this.condition,
+    required this.status,
+    required this.createdAt,
+  });
+}

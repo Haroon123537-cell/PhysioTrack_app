@@ -3,7 +3,7 @@ import 'package:physiotrack_app/core/Routing/auth_routes.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Screens/patient_home_screen.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/forget_password_screen.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/registration_screen.dart';
-import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/physio_profile_screen.dart';
+import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/physio_dashboard_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:physiotrack_app/features/Multi-role Authentication/Presentation Layer/Widgets/password_reset_dialog.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
@@ -116,7 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
       } else if (user.role == UserRole.physiotherapist) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const PhysioProfileScreen()),
+          MaterialPageRoute(builder: (_) => const PhysioDashboardScreen()),
         );
       }
     } catch (error) {
