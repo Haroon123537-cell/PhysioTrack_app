@@ -28,7 +28,9 @@ class ConnectionRequestModel {
       physiotherapistId: map['physiotherapistId'] ?? '',
       condition: map['condition'] ?? '',
       status: map['status'] ?? 'pending',
-      createdAt: (map['createdAt'] as Timestamp).toDate(),
+      createdAt: map['createdAt'] is Timestamp
+          ? (map['createdAt'] as Timestamp).toDate()
+          : DateTime.now(),
     );
   }
 

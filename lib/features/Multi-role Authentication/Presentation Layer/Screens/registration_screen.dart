@@ -36,6 +36,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final TextEditingController _confirmpass = TextEditingController();
   final TextEditingController _specialization = TextEditingController();
   final TextEditingController _phone = TextEditingController();
+  DateTime? _dateOfBirth;
+  final TextEditingController _gender = TextEditingController();
   final TextEditingController _otherQualificationController =
       TextEditingController();
 
@@ -55,6 +57,12 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
     // Validate all registration fields before contacting Firebase.
     if (!(_formedKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    if (_dateOfBirth == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select your date of birth.')),
+      );
       return;
     }
 
@@ -77,6 +85,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         email: _email.text.trim(),
         phoneNumber: _phone.text.trim(),
         password: _pass.text,
+        gender: _gender.text,
+        dateofbirth: _dateOfBirth!,
         role: userRole,
         qualification: userRole == UserRole.physiotherapist
             ? (_selectedQualification == 'Other'
@@ -189,6 +199,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     _name.dispose();
     _email.dispose();
     _pass.dispose();
+    _gender.dispose();
     _confirmpass.dispose();
     _specialization.dispose();
     _otherQualificationController.dispose();
@@ -358,10 +369,16 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                               selectedRole: _selectedRole,
                               selectedQualification: _selectedQualification,
                               showValidationErrors: _showValidationErrors,
-
                               nameController: _name,
                               emailController: _email,
                               phoneController: _phone,
+                              genderController: _gender,
+                              dateOfBirth: _dateOfBirth,
+                              onDateOfBirthChanged: (date) {
+                                setState(() {
+                                  _dateOfBirth = date;
+                                });
+                              },
                               passwordController: _pass,
                               confirmPasswordController: _confirmpass,
                               specializationController: _specialization,

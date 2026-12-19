@@ -1,9 +1,12 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Entities/connection_request.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/connection_request_provider.dart';
+import 'package:provider/provider.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -15,30 +18,18 @@ class NotificationScreen extends StatefulWidget {
 class _NotificationScreenState extends State<NotificationScreen> {
   int selectedTab = 0;
 
-  // Temporary sample data for UI presentation only.
-  final List<Map<String, String>> sampleRequests = [
-    {
-      'name': 'Ayesha Khan',
-      'condition': 'Lower back pain',
-      'email': 'ayesha@example.com',
-      'phone': '+92 300 1234567',
-      'time': '10 minutes ago',
-    },
-    {
-      'name': 'Bilal Ahmed',
-      'condition': 'Knee injury',
-      'email': 'bilal@example.com',
-      'phone': '+92 301 7654321',
-      'time': '1 hour ago',
-    },
-    {
-      'name': 'Sara Ali',
-      'condition': 'Shoulder pain',
-      'email': 'sara@example.com',
-      'phone': '+92 302 9876543',
-      'time': 'Yesterday',
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final userId = FirebaseAuth.instance.currentUser?.uid;
+
+      if (userId != null) {
+        context.read<ConnectionRequestProvider>().listenToRequests(userId);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,9 +67,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     children: [
                       ResponsiveText(
                         text: 'Your Notifications',
-                        type: AppTextType.sectionHeading,
+                        type: AppTextType.mainHeading,
                       ),
-                      const SizedBox(height: 5),
+                      ResponsiveGap(
+                        mobile: AppSpacing.mobileVerySmallSpace,
+                        tablet: AppSpacing.tabletVerySmallSpace,
+                        web: AppSpacing.webVerySmallSpace,
+                      ),
                       ResponsiveText(
                         text: 'Stay updated with your patient requests.',
                         type: AppTextType.body,
@@ -95,21 +90,32 @@ class _NotificationScreenState extends State<NotificationScreen> {
             ),
           ),
 
-          const SizedBox(height: 24),
+          ResponsiveGap(
+            mobile: AppSpacing.mobileMediumSpace,
+            tablet: AppSpacing.tabletMediumSpace,
+            web: AppSpacing.webMediumSpace,
+          ),
 
           // Tabs
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               children: [
-                _buildTab('Requests (3)', 0),
+                _buildTab(
+                  'Requests (${context.watch<ConnectionRequestProvider>().requests.length})',
+                  0,
+                ),
                 const SizedBox(width: 20),
                 _buildTab('All Notifications', 1),
               ],
             ),
           ),
 
-          const SizedBox(height: 18),
+          ResponsiveGap(
+            mobile: AppSpacing.mobileSmallSpace,
+            tablet: AppSpacing.tabletSmallSpace,
+            web: AppSpacing.webSmallSpace,
+          ),
 
           Expanded(child: _buildNotificationContent()),
         ],
@@ -136,7 +142,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
               color: isSelected ? AppColors.primaryColor : Colors.grey,
             ),
           ),
-          const SizedBox(height: 8),
+          ResponsiveGap(
+            mobile: AppSpacing.mobileVerySmallSpace,
+            tablet: AppSpacing.tabletVerySmallSpace,
+            web: AppSpacing.webVerySmallSpace,
+          ),
           if (isSelected)
             Container(
               height: 3,
@@ -152,18 +162,29 @@ class _NotificationScreenState extends State<NotificationScreen> {
   }
 
   Widget _buildNotificationContent() {
-    // Both tabs currently use the same sample data.
-    if (sampleRequests.isEmpty) {
-      return _buildEmptyState();
-    }
+    return Consumer<ConnectionRequestProvider>(
+      builder: (context, provider, child) {
+        if (provider.isLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-      itemCount: sampleRequests.length,
-      itemBuilder: (context, index) {
-        final request = sampleRequests[index];
+        if (provider.errorMessage != null) {
+          return Center(child: Text(provider.errorMessage!));
+        }
 
-        return _buildRequestCard(request);
+        if (provider.requests.isEmpty) {
+          return _buildEmptyState();
+        }
+
+        return ListView.builder(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+          itemCount: provider.requests.length,
+          itemBuilder: (context, index) {
+            final request = provider.requests[index];
+
+            return _buildRequestCard(request);
+          },
+        );
       },
     );
   }
@@ -180,13 +201,21 @@ class _NotificationScreenState extends State<NotificationScreen> {
               size: 75,
               color: AppColors.primaryColor.withValues(alpha: 0.6),
             ),
-            const SizedBox(height: 16),
+            ResponsiveGap(
+              mobile: AppSpacing.mobileSmallSpace,
+              tablet: AppSpacing.tabletSmallSpace,
+              web: AppSpacing.webSmallSpace,
+            ),
             ResponsiveText(
               text: 'No notifications yet',
               type: AppTextType.sectionHeading,
               customStyle: const TextStyle(color: AppColors.textColor),
             ),
-            const SizedBox(height: 8),
+            ResponsiveGap(
+              mobile: AppSpacing.mobileSmallSpace,
+              tablet: AppSpacing.tabletSmallSpace,
+              web: AppSpacing.webSmallSpace,
+            ),
             ResponsiveText(
               text:
                   'When patients send you requests, '
@@ -200,7 +229,67 @@ class _NotificationScreenState extends State<NotificationScreen> {
     );
   }
 
-  Widget _buildRequestCard(Map<String, String> request) {
+  Widget _buildRequestCard(ConnectionRequest request) {
+    return FutureBuilder<Map<String, dynamic>?>(
+      future: context.read<ConnectionRequestProvider>().fetchPatientDetails(
+        request.patientId,
+      ),
+      builder: (context, snapshot) {
+        // Loading patient details
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Card(
+            child: Padding(
+              padding: EdgeInsets.all(20),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          );
+        }
+
+        // Show the actual Firestore error
+        if (snapshot.hasError) {
+          return Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                'Unable to load patient details: ${snapshot.error}',
+                style: const TextStyle(color: Colors.red),
+              ),
+            ),
+          );
+        }
+
+        // Patient document not found
+        if (!snapshot.hasData || snapshot.data == null) {
+          return const Card(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'Patient profile not found.',
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
+          );
+        }
+
+        final patient = snapshot.data!;
+
+        final name = (patient['fullName'] ?? 'Unknown Patient').toString();
+
+        final email = (patient['email'] ?? 'No email').toString();
+
+        final phone = (patient['phoneNumber'] ?? 'No phone number').toString();
+
+        return _buildPatientRequestCard(request, name, email, phone);
+      },
+    );
+  }
+
+  Widget _buildPatientRequestCard(
+    ConnectionRequest request,
+    String name,
+    String email,
+    String phone,
+  ) {
     return Card(
       color: AppColors.surfaceColor,
       elevation: 2,
@@ -211,14 +300,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Patient information
             Row(
               children: [
                 CircleAvatar(
                   radius: 25,
                   backgroundColor: AppColors.backgroundColor,
                   child: Text(
-                    request['name']![0],
+                    name.isNotEmpty ? name[0].toUpperCase() : '?',
                     style: const TextStyle(
                       color: AppColors.primaryColor,
                       fontWeight: FontWeight.bold,
@@ -232,33 +320,31 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ResponsiveText(
-                        text: request['name']!,
+                        text: name,
                         type: AppTextType.sectionHeading,
                       ),
-                      const SizedBox(height: 3),
-                      const Text(
-                        'Patient',
-                        style: TextStyle(color: Colors.grey, fontSize: 12),
+                      ResponsiveText(
+                        text: 'Patient',
+                        type: AppTextType.smallBody,
+                        customStyle: const TextStyle(color: Colors.grey),
                       ),
                     ],
                   ),
                 ),
-                Text(
-                  request['time']!,
-                  style: const TextStyle(color: Colors.grey, fontSize: 11),
-                ),
-                IconButton(
-                  onPressed: () {
-                    // Delete functionality will be implemented later.
-                  },
-                  icon: const Icon(Icons.delete_outline, color: Colors.grey),
+                ResponsiveText(
+                  text: request.createdAt.toLocal().toString().split('.')[0],
+                  type: AppTextType.smallBody,
+                  customStyle: const TextStyle(color: Colors.grey),
                 ),
               ],
             ),
 
-            const SizedBox(height: 16),
+            ResponsiveGap(
+              mobile: AppSpacing.mobileMediumSpace,
+              tablet: AppSpacing.tabletMediumSpace,
+              web: AppSpacing.webMediumSpace,
+            ),
 
-            // Request message
             Text.rich(
               TextSpan(
                 style: const TextStyle(
@@ -268,7 +354,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 ),
                 children: [
                   TextSpan(
-                    text: '${request['name']} ',
+                    text: '$name ',
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const TextSpan(
@@ -277,7 +363,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                         'physiotherapy treatment related to ',
                   ),
                   TextSpan(
-                    text: request['condition'],
+                    text: request.condition,
                     style: const TextStyle(
                       color: AppColors.primaryColor,
                       fontWeight: FontWeight.bold,
@@ -288,22 +374,59 @@ class _NotificationScreenState extends State<NotificationScreen> {
               ),
             ),
 
-            const SizedBox(height: 14),
+            ResponsiveGap(
+              mobile: AppSpacing.mobileSmallSpace,
+              tablet: AppSpacing.tabletSmallSpace,
+              web: AppSpacing.webSmallSpace,
+            ),
 
-            // Patient details
-            _buildDetailRow(Icons.email_outlined, request['email']!),
-            const SizedBox(height: 8),
-            _buildDetailRow(Icons.phone_outlined, request['phone']!),
+            _buildDetailRow(Icons.email_outlined, email),
 
-            const SizedBox(height: 18),
+            ResponsiveGap(
+              mobile: AppSpacing.mobileVerySmallSpace,
+              tablet: AppSpacing.tabletVerySmallSpace,
+              web: AppSpacing.webVerySmallSpace,
+            ),
 
-            // Accept and Reject buttons
+            _buildDetailRow(Icons.phone_outlined, phone),
+
+            ResponsiveGap(
+              mobile: AppSpacing.mobileMediumSpace,
+              tablet: AppSpacing.tabletMediumSpace,
+              web: AppSpacing.webMediumSpace,
+            ),
+
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () {
-                      // Reject functionality will be implemented later.
+                    onPressed: () async {
+                      try {
+                        final physiotherapistId =
+                            FirebaseAuth.instance.currentUser?.uid;
+                        if (physiotherapistId == null) {
+                          throw Exception(
+                            'You must be signed in to reject a request.',
+                          );
+                        }
+
+                        await context
+                            .read<ConnectionRequestProvider>()
+                            .updateRequestStatus(
+                              requestId: request.id,
+                              physiotherapistId: physiotherapistId,
+                              status: 'rejected',
+                            );
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Patient request rejected.'),
+                          ),
+                        );
+                      } catch (e) {
+                        ScaffoldMessenger.of(context)
+                            .showSnackBar(SnackBar(content: Text('Error: $e')));
+                      }
                     },
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.red,
@@ -313,14 +436,42 @@ class _NotificationScreenState extends State<NotificationScreen> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text('Reject'),
+                    child: ResponsiveText(
+                      text: 'Reject',
+                      type: AppTextType.button,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () {
-                      // Accept functionality will be implemented later.
+                    onPressed: () async {
+                      try {
+                        final physiotherapistId =
+                            FirebaseAuth.instance.currentUser?.uid;
+                        if (physiotherapistId == null) {
+                          throw Exception(
+                            'You must be signed in to accept a request.',
+                          );
+                        }
+
+                        await context
+                            .read<ConnectionRequestProvider>()
+                            .updateRequestStatus(
+                              requestId: request.id,
+                              physiotherapistId: physiotherapistId,
+                              status: 'accepted',
+                            );
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Patient request accepted.'),
+                          ),
+                        );
+                      } catch (e) {
+                        ScaffoldMessenger.of(context)
+                            .showSnackBar(SnackBar(content: Text('Error: $e')));
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryColor,
@@ -331,7 +482,10 @@ class _NotificationScreenState extends State<NotificationScreen> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text('Accept'),
+                    child: ResponsiveText(
+                      text: 'Accept',
+                      type: AppTextType.button,
+                    ),
                   ),
                 ),
               ],

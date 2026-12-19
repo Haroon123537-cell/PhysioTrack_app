@@ -7,6 +7,8 @@ abstract class AuthRepository {
     required String email,
     required String phoneNumber,
     required String password,
+    required String gender,
+    required DateTime dateofbirth,
     required UserRole role,
     String? qualification,
     String? specialization,

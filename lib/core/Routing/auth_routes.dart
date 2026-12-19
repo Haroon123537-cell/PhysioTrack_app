@@ -47,6 +47,13 @@ class AppRoutes {
     await _navigateWithLoading(context, builder: builder, replaceCurrent: true);
   }
 
+  static Future<void> tonotify(
+    BuildContext context, {
+    required WidgetBuilder builder,
+  }) async {
+    await _navigateWithLoading(context, builder: builder, replaceCurrent: true);
+  }
+
   // ==========================================
   // 4. REUSABLE NAVIGATION WITH LOADING
   // ==========================================

@@ -22,4 +22,60 @@ class ConnectionRequestRepositoryImpl implements ConnectionRequestRepository {
 
     return await dataSource.createConnectionRequest(requestModel);
   }
+
+  @override
+  Stream<List<ConnectionRequest>> getPhysiotherapistRequests(
+    String physiotherapistId,
+  ) {
+    return dataSource.getPhysiotherapistRequests(physiotherapistId).map((
+      requests,
+    ) {
+      return requests.map((request) {
+        return ConnectionRequest(
+          id: request.id,
+          patientId: request.patientId,
+          physiotherapistId: request.physiotherapistId,
+          condition: request.condition,
+          status: request.status,
+          createdAt: request.createdAt,
+        );
+      }).toList();
+    });
+  }
+
+  @override
+  Future<Map<String, dynamic>?> getPatientDetails(String patientId) {
+    return dataSource.getPatientDetails(patientId);
+  }
+
+  @override
+  Future<void> updateConnectionRequestStatus({
+    required String requestId,
+    required String physiotherapistId,
+    required String status,
+  }) {
+    return dataSource.updateConnectionRequestStatus(
+      requestId: requestId,
+      physiotherapistId: physiotherapistId,
+      status: status,
+    );
+  }
+
+  @override
+  Stream<List<ConnectionRequest>> getAcceptedPatients(
+    String physiotherapistId,
+  ) {
+    return dataSource.getAcceptedPatients(physiotherapistId).map((requests) {
+      return requests.map((request) {
+        return ConnectionRequest(
+          id: request.id,
+          patientId: request.patientId,
+          physiotherapistId: request.physiotherapistId,
+          condition: request.condition,
+          status: request.status,
+          createdAt: request.createdAt,
+        );
+      }).toList();
+    });
+  }
 }

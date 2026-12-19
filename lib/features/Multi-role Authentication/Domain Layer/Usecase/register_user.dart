@@ -9,6 +9,8 @@ class RegisterUser {
   Future<AppUser> call({
     required String fullName,
     required String email,
+    required String gender,
+    required DateTime dateofbirth,
     required String phoneNumber,
     required String password,
     required UserRole role,
@@ -18,6 +20,8 @@ class RegisterUser {
     return repository.registerUser(
       fullName: fullName,
       email: email,
+      gender: gender,
+      dateofbirth: dateofbirth,
       phoneNumber: phoneNumber,
       password: password,
       role: role,

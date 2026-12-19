@@ -11,11 +11,14 @@ class RegistrationFormFields extends StatefulWidget {
   final String selectedRole;
   final String? selectedQualification;
   final bool showValidationErrors;
+  final DateTime? dateOfBirth;
+  final ValueChanged<DateTime?> onDateOfBirthChanged;
 
   final TextEditingController nameController;
   final TextEditingController emailController;
   final TextEditingController phoneController;
   final TextEditingController passwordController;
+  final TextEditingController genderController;
   final TextEditingController confirmPasswordController;
   final TextEditingController specializationController;
   final TextEditingController otherQualificationController;
@@ -30,6 +33,9 @@ class RegistrationFormFields extends StatefulWidget {
     required this.nameController,
     required this.emailController,
     required this.phoneController,
+    required this.genderController,
+    required this.dateOfBirth,
+    required this.onDateOfBirthChanged,
     required this.passwordController,
     required this.confirmPasswordController,
     required this.specializationController,
@@ -107,6 +113,64 @@ class _RegistrationFormFieldsState extends State<RegistrationFormFields> {
             return widget.showValidationErrors
                 ? AuthFormValidators.validatePhoneNumber(value)
                 : null;
+          },
+        ),
+        _fieldGap(),
+
+        TextFormField(
+          controller: widget.genderController,
+          keyboardType: TextInputType.text,
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.transgender_outlined),
+            hintText: 'Gender',
+            hintStyle: CommonTextStyles.smallBody,
+          ),
+          validator: (value) {
+            return widget.showValidationErrors
+                ? AuthFormValidators.validatePhoneNumber(value)
+                : null;
+          },
+        ),
+
+        _fieldGap(),
+
+        FormField<DateTime>(
+          initialValue: widget.dateOfBirth,
+          validator: (value) {
+            if (widget.showValidationErrors && value == null) {
+              return 'Please select your date of birth';
+            }
+            return null;
+          },
+          builder: (field) {
+            return InkWell(
+              onTap: () async {
+                final selectedDate = await showDatePicker(
+                  context: context,
+                  initialDate: DateTime(2000),
+                  firstDate: DateTime(1920),
+                  lastDate: DateTime.now(),
+                );
+
+                if (selectedDate != null) {
+                  field.didChange(selectedDate);
+                  widget.onDateOfBirthChanged(selectedDate);
+                }
+              },
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.calendar_today_outlined),
+                  hintText: 'Date of Birth',
+                  hintStyle: CommonTextStyles.smallBody,
+                  errorText: field.errorText,
+                ),
+                child: Text(
+                  widget.dateOfBirth == null
+                      ? 'Date of Birth'
+                      : '${widget.dateOfBirth!.day}/${widget.dateOfBirth!.month}/${widget.dateOfBirth!.year}',
+                ),
+              ),
+            );
           },
         ),
 

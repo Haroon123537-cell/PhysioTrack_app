@@ -1,13 +1,18 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/bottom_bar.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
+import 'package:physiotrack_app/core/Routing/auth_routes.dart';
 import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/connection_request_provider.dart';
+import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/notification_screen.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/dashboard_summary_card.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/patient_list_tiles.dart';
+import 'package:provider/provider.dart';
 
 class PhysioDashboardScreen extends StatefulWidget {
   const PhysioDashboardScreen({super.key});
@@ -26,20 +31,19 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
     BottomNavItem(label: 'Profile', icon: Icons.person),
   ];
 
-  final patients = [
-    {
-      'name': 'Ayesha Khan',
-      'gender': 'Female',
-      'age': 28,
-      'condition': 'Knee Injury (ACL Rehab)',
-      'status': 'Existing',
-      'progress': 85,
-    },
-  ];
-
   @override
   void initState() {
     super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final user = FirebaseAuth.instance.currentUser;
+
+      if (user != null && mounted) {
+        context.read<ConnectionRequestProvider>().listenToAcceptedPatients(
+          user.uid,
+        );
+      }
+    });
   }
 
   @override
@@ -51,6 +55,9 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
+    final connectionProvider = context.watch<ConnectionRequestProvider>();
+    final acceptedPatients = connectionProvider.acceptedPatients;
+    final totalPatients = acceptedPatients.length;
 
     final buttonWidth = width < 600
         ? 155.0
@@ -80,7 +87,10 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
         actions: [
           IconButton(
             onPressed: () {
-              // Handle notification button press
+              AppRoutes.tonotify(
+                context,
+                builder: (_) => const NotificationScreen(),
+              );
             },
             icon: Icon(Icons.notifications_none),
             color: AppColors.textColor,
@@ -154,7 +164,7 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                       Expanded(
                         child: DashboardSummaryCard(
                           title: 'Total Patients',
-                          value: '12',
+                          value: totalPatients.toString(),
                           description: '11 Existing • 1 New',
                           icon: Icons.people_outline,
                           iconColor: const Color(0xFF008F70),
