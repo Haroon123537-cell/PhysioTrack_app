@@ -80,9 +80,9 @@ class PatientListTile extends StatelessWidget {
                 children: [
                   ResponsiveText(
                     text: name,
-                    type: AppTextType.mainHeading,
+                    type: AppTextType.cardTitle,
                     maxLines: 1,
-                    customStyle: const TextStyle(color: AppColors.textColor),
+                    //customStyle: const TextStyle(color: AppColors.textColor),
                   ),
 
                   ResponsiveGap(

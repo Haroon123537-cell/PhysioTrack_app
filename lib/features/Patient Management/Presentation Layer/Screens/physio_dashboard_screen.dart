@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/bottom_bar.dart';
@@ -50,6 +51,19 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  int calculateAge(DateTime dob) {
+    final today = DateTime.now();
+
+    int age = today.year - dob.year;
+
+    if (today.month < dob.month ||
+        (today.month == dob.month && today.day < dob.day)) {
+      age--;
+    }
+
+    return age;
   }
 
   @override
@@ -382,23 +396,85 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                     tablet: AppSpacing.tabletSmallSpace,
                     web: AppSpacing.webSmallSpace,
                   ),
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: patients.length,
-                    itemBuilder: (context, index) {
-                      final patient = patients[index];
+                  if (connectionProvider.acceptedPatientsLoading)
+                    const Center(child: CircularProgressIndicator())
+                  else if (connectionProvider.acceptedPatientsErrorMessage !=
+                      null)
+                    Center(
+                      child: Text(
+                        connectionProvider.acceptedPatientsErrorMessage!,
+                      ),
+                    )
+                  else if (acceptedPatients.isEmpty)
+                    Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(20),
+                        child: ResponsiveText(
+                          text: 'No accepted patients yet.',
+                          type: AppTextType.body,
+                        ),
+                      ),
+                    )
+                  else
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: acceptedPatients.length,
+                      itemBuilder: (context, index) {
+                        final request = acceptedPatients[index];
 
-                      return PatientListTile(
-                        name: patient['name'] as String,
-                        gender: patient['gender'] as String,
-                        age: patient['age'] as int,
-                        condition: patient['condition'] as String,
-                        status: patient['status'] as String,
-                        progress: patient['progress'] as int?,
-                      );
-                    },
-                  ),
+                        return FutureBuilder<Map<String, dynamic>?>(
+                          future: connectionProvider.fetchPatientDetails(
+                            request.patientId,
+                          ),
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return Padding(
+                                padding: EdgeInsets.all(16),
+                                child: Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              );
+                            }
+
+                            if (snapshot.hasError || !snapshot.hasData) {
+                              return ListTile(
+                                title: ResponsiveText(
+                                  text: 'Unable to load patient information',
+                                  type: AppTextType.body,
+                                ),
+                              );
+                            }
+
+                            final patient = snapshot.data!;
+
+                            final dobValue = patient['dateofbirth'];
+
+                            if (dobValue is! Timestamp) {
+                              return ListTile(
+                                title: ResponsiveText(
+                                  text: 'Patient date of birth is unavailable',
+                                  type: AppTextType.body,
+                                ),
+                              );
+                            }
+
+                            final dob = dobValue.toDate();
+                            final age = calculateAge(dob);
+
+                            return PatientListTile(
+                              name: patient['fullName'] ?? 'Unknown Patient',
+                              gender: patient['gender'] ?? '—',
+                              age: age,
+                              condition: request.condition,
+                              status: 'Existing',
+                              progress: null,
+                            );
+                          },
+                        );
+                      },
+                    ),
                 ],
               ),
             ),

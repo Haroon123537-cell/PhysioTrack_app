@@ -62,6 +62,11 @@ class ProfileRepositoryImpl implements ProfileRepository {
       fullName: profile.fullName,
       email: profile.email,
       phoneNumber: profile.phoneNumber,
+
+      // Preserve existing gender and date of birth
+      gender: existingUser.gender,
+      dateofbirth: existingUser.dateofbirth,
+
       role: isPatient ? UserRole.patient : UserRole.physiotherapist,
       qualification: profile is PhysiotherapistProfileEntity
           ? profile.qualifications
