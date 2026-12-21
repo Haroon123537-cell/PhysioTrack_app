@@ -8,7 +8,7 @@ import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 
 class RequestConditionPopup extends StatefulWidget {
-  final Future<void> Function(String condition) onSubmit;
+  final Future<void> Function(String condition, String description) onSubmit;
 
   const RequestConditionPopup({super.key, required this.onSubmit});
 
@@ -18,35 +18,36 @@ class RequestConditionPopup extends StatefulWidget {
 
 class _RequestConditionPopupState extends State<RequestConditionPopup> {
   final TextEditingController _conditionController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
 
   String? _errorText;
 
   @override
   void dispose() {
     _conditionController.dispose();
+    _descriptionController.dispose();
     super.dispose();
   }
 
   Future<void> _submitRequest() async {
     final condition = _conditionController.text.trim();
+    final description = _descriptionController.text.trim();
 
-    if (condition.isEmpty) {
+    if (condition.isEmpty || description.isEmpty) {
       setState(() {
-        _errorText = 'Please enter your condition.';
+        _errorText = 'Please enter your condition and details.';
       });
       return;
     }
 
     try {
-      await widget.onSubmit(condition);
+      await widget.onSubmit(condition, description);
 
       if (context.mounted) {
-        // ignore: use_build_context_synchronously
         Navigator.pop(context);
       }
     } catch (error) {
       if (context.mounted) {
-        // ignore: use_build_context_synchronously
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Failed to send request. Please try again.'),
@@ -105,8 +106,44 @@ class _RequestConditionPopupState extends State<RequestConditionPopup> {
             ),
 
             // Condition TextField
+            // Medical Condition
             TextField(
               controller: _conditionController,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                hintText: 'e.g. Knee Injury or Arm Injury',
+                hintStyle: const TextStyle(
+                  color: Color(0xFF94A3B8),
+                  fontSize: 15,
+                ),
+                filled: true,
+                fillColor: AppColors.backgroundColor,
+                contentPadding: const EdgeInsets.all(16),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(color: Color(0xFF80CBC4)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(color: Color(0xFF80CBC4)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(
+                    color: AppColors.primaryColor,
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            ),
+            ResponsiveGap(
+              mobile: AppSpacing.mobileSmallSpace,
+              tablet: AppSpacing.tabletSmallSpace,
+              web: AppSpacing.webSmallSpace,
+            ),
+
+            TextField(
+              controller: _descriptionController,
               maxLines: 4,
               minLines: 3,
               maxLength: 300,
@@ -119,7 +156,8 @@ class _RequestConditionPopupState extends State<RequestConditionPopup> {
                 }
               },
               decoration: InputDecoration(
-                hintText: 'Type your condition here...',
+                hintText:
+                    'Describe your injury, symptoms and difficulties here...',
                 hintStyle: const TextStyle(
                   color: Color(0xFF64748B),
                   fontSize: 15,

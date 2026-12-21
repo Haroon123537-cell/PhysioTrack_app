@@ -1,8 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:physiotrack_app/core/Reusable_widgets/confirmation_dialog.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
+import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Entities/connection_request.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/connection_request_provider.dart';
@@ -336,6 +338,69 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   type: AppTextType.smallBody,
                   customStyle: const TextStyle(color: Colors.grey),
                 ),
+                IconButton(
+                  onPressed: () async {
+                    final confirmed = await ConfirmationDialog.show(
+                      context,
+                      title: 'Delete Request',
+                      message: 'Are you sure you want to delete this patient\'s request?',
+                      supportingMessage: 'This request will be permanently deleted and cannot be recovered.',
+                      confirmText: 'Yes, Delete',
+                      cancelText: 'No',
+                      icon: Icons.delete_outline_rounded,
+                    );
+
+                    if (confirmed != true || !mounted) return;
+
+                    try {
+                      final physiotherapistId =
+                          FirebaseAuth.instance.currentUser?.uid;
+
+                      if (physiotherapistId == null) {
+                        throw Exception(
+                          'You must be signed in to delete a request.',
+                        );
+                      }
+
+                      await context
+                          .read<ConnectionRequestProvider>()
+                          .deletePendingRequest(
+                            requestId: request.id,
+                            physiotherapistId: physiotherapistId,
+                          );
+
+                      if (!mounted) return;
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          backgroundColor: AppColors.secondaryColor,
+                          content: ResponsiveText(
+                            text: 'Patient request has been deleted successfully.',
+                            type: AppTextType.smallBody,
+                            customStyle: TextStyle(
+                              color: AppColors.surfaceColor,
+                            ),
+                          ),
+                        ),
+                      );
+                    } catch (e) {
+                      if (!mounted) return;
+
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text('Error: $e')));
+                    }
+                  },
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    color: Colors.red,
+                    size: AppDimensions.inputIconSize(
+                      MediaQuery.of(context).size.width,
+                    ),
+                  ),
+                  tooltip: 'Delete request',
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
               ],
             ),
 
@@ -401,9 +466,23 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () async {
+                      final confirmed = await ConfirmationDialog.show(
+                        context,
+                        title: 'Reject Request',
+                        message: 'Are you sure you want to reject this patient\'s request?',
+                        supportingMessage:
+                            'The patient will be notified about your decision.',
+                        confirmText: 'Yes, Reject',
+                        cancelText: 'No',
+                        icon: Icons.cancel_outlined,
+                      );
+
+                      if (confirmed != true || !mounted) return;
+
                       try {
                         final physiotherapistId =
                             FirebaseAuth.instance.currentUser?.uid;
+
                         if (physiotherapistId == null) {
                           throw Exception(
                             'You must be signed in to reject a request.',
@@ -418,12 +497,23 @@ class _NotificationScreenState extends State<NotificationScreen> {
                               status: 'rejected',
                             );
 
+                        if (!mounted) return;
+
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Patient request rejected.'),
+                            backgroundColor: AppColors.secondaryColor,
+                            content: ResponsiveText(
+                              text: 'Patient request has been rejected successfully.',
+                              type: AppTextType.smallBody,
+                              customStyle: TextStyle(
+                                color: AppColors.surfaceColor,
+                              ),
+                            ),
                           ),
                         );
                       } catch (e) {
+                        if (!mounted) return;
+
                         ScaffoldMessenger.of(context)
                             .showSnackBar(SnackBar(content: Text('Error: $e')));
                       }
@@ -464,8 +554,15 @@ class _NotificationScreenState extends State<NotificationScreen> {
                             );
 
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Patient request accepted.'),
+                          SnackBar(
+                            backgroundColor: AppColors.secondaryColor,
+                            content: ResponsiveText(
+                              text: 'Patient request accepted.',
+                              type: AppTextType.smallBody,
+                              customStyle: TextStyle(
+                                color: AppColors.surfaceColor,
+                              ),
+                            ),
                           ),
                         );
                       } catch (e) {

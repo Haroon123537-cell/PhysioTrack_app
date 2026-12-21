@@ -89,4 +89,64 @@ class FirestoreConnectionRequestDataSource {
           }).toList();
         });
   }
+
+  // Remove an accepted patient connection
+  Future<void> removePatient({
+    required String requestId,
+    required String physiotherapistId,
+  }) async {
+    final requestRef = _firestore
+        .collection('connectionRequests')
+        .doc(requestId);
+
+    await _firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(requestRef);
+
+      if (!snapshot.exists) {
+        throw Exception('Connection request not found.');
+      }
+
+      final data = snapshot.data()!;
+
+      if (data['physiotherapistId'] != physiotherapistId) {
+        throw Exception('You are not authorized to remove this patient.');
+      }
+
+      if (data['status'] != 'accepted') {
+        throw Exception('This patient is not currently connected.');
+      }
+
+      transaction.update(requestRef, {'status': 'removed'});
+    });
+  }
+
+  // Delete a pending patient connection request
+  Future<void> deleteConnectionRequest({
+    required String requestId,
+    required String physiotherapistId,
+  }) async {
+    final requestRef = _firestore
+        .collection('connectionRequests')
+        .doc(requestId);
+
+    await _firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(requestRef);
+
+      if (!snapshot.exists) {
+        throw Exception('Connection request not found.');
+      }
+
+      final data = snapshot.data()!;
+
+      if (data['physiotherapistId'] != physiotherapistId) {
+        throw Exception('You are not authorized to delete this request.');
+      }
+
+      if (data['status'] != 'pending') {
+        throw Exception('Only pending requests can be deleted.');
+      }
+
+      transaction.delete(requestRef);
+    });
+  }
 }

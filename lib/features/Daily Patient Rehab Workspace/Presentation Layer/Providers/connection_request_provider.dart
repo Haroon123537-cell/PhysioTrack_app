@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/delete_connection_request.dart';
+
+import '../../Domain Layer/Usecase/remove_patient.dart';
+
 import 'package:flutter/material.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_accepted_patients.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_patient_details.dart';
@@ -11,9 +15,10 @@ import '../../Domain Layer/Entities/connection_request.dart';
 class ConnectionRequestProvider extends ChangeNotifier {
   final GetPhysiotherapistRequests getPhysiotherapistRequests;
   final GetPatientDetails getPatientDetails;
-
+  final DeleteConnectionRequest deleteConnectionRequest;
   final UpdateConnectionRequestStatus updateConnectionRequestStatus;
   final GetAcceptedPatients getAcceptedPatients;
+  final RemovePatient removePatient;
 
   List<ConnectionRequest> acceptedPatients = [];
 
@@ -25,8 +30,10 @@ class ConnectionRequestProvider extends ChangeNotifier {
   ConnectionRequestProvider({
     required this.getPhysiotherapistRequests,
     required this.getPatientDetails,
+    required this.deleteConnectionRequest,
     required this.updateConnectionRequestStatus,
     required this.getAcceptedPatients,
+    required this.removePatient,
   });
 
   List<ConnectionRequest> requests = [];
@@ -98,6 +105,26 @@ class ConnectionRequestProvider extends ChangeNotifier {
             notifyListeners();
           },
         );
+  }
+
+  Future<void> removeAcceptedPatient({
+    required String requestId,
+    required String physiotherapistId,
+  }) async {
+    await removePatient(
+      requestId: requestId,
+      physiotherapistId: physiotherapistId,
+    );
+  }
+
+  Future<void> deletePendingRequest({
+    required String requestId,
+    required String physiotherapistId,
+  }) async {
+    await deleteConnectionRequest(
+      requestId: requestId,
+      physiotherapistId: physiotherapistId,
+    );
   }
 
   @override

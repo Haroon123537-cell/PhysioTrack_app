@@ -9,6 +9,7 @@ class PatientListTile extends StatelessWidget {
   final String gender;
   final int age;
   final String condition;
+  // final String description;
   final String status;
   final int? progress;
 
@@ -18,6 +19,7 @@ class PatientListTile extends StatelessWidget {
     required this.gender,
     required this.age,
     required this.condition,
+    // required this.description,
     required this.status,
     this.progress,
   });

@@ -17,4 +17,13 @@ abstract class ConnectionRequestRepository {
 
   // Get accepted patients for a physiotherapist
   Stream<List<ConnectionRequest>> getAcceptedPatients(String physiotherapistId);
+  Future<void> removePatient({
+    required String requestId,
+    required String physiotherapistId,
+  });
+
+  Future<void> deleteConnectionRequest({
+    required String requestId,
+    required String physiotherapistId,
+  });
 }

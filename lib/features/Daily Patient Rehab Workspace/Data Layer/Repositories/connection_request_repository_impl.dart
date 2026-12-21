@@ -16,6 +16,7 @@ class ConnectionRequestRepositoryImpl implements ConnectionRequestRepository {
       patientId: request.patientId,
       physiotherapistId: request.physiotherapistId,
       condition: request.condition,
+      description: request.description,
       status: request.status,
       createdAt: request.createdAt,
     );
@@ -36,6 +37,7 @@ class ConnectionRequestRepositoryImpl implements ConnectionRequestRepository {
           patientId: request.patientId,
           physiotherapistId: request.physiotherapistId,
           condition: request.condition,
+          description: request.description,
           status: request.status,
           createdAt: request.createdAt,
         );
@@ -72,10 +74,33 @@ class ConnectionRequestRepositoryImpl implements ConnectionRequestRepository {
           patientId: request.patientId,
           physiotherapistId: request.physiotherapistId,
           condition: request.condition,
+          description: request.description,
           status: request.status,
           createdAt: request.createdAt,
         );
       }).toList();
     });
+  }
+
+  @override
+  Future<void> removePatient({
+    required String requestId,
+    required String physiotherapistId,
+  }) {
+    return dataSource.removePatient(
+      requestId: requestId,
+      physiotherapistId: physiotherapistId,
+    );
+  }
+
+  @override
+  Future<void> deleteConnectionRequest({
+    required String requestId,
+    required String physiotherapistId,
+  }) {
+    return dataSource.deleteConnectionRequest(
+      requestId: requestId,
+      physiotherapistId: physiotherapistId,
+    );
   }
 }

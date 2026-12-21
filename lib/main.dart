@@ -6,9 +6,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:physiotrack_app/core/theme/app_theme.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Data%20Sources/firestore_connection_request_data_source.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Repositories/connection_request_repository_impl.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/delete_connection_request.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_accepted_patients.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_patient_details.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_physiotherapist_requests.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/remove_patient.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/update_connection_request_status.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/connection_request_provider.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Screens/patient_home_screen.dart';
@@ -113,11 +115,13 @@ void main() async {
               getPhysiotherapistRequests: GetPhysiotherapistRequests(
                 repository: repository,
               ),
+              deleteConnectionRequest: DeleteConnectionRequest(repository),
               getPatientDetails: GetPatientDetails(repository: repository),
               updateConnectionRequestStatus: UpdateConnectionRequestStatus(
                 repository: repository,
               ),
               getAcceptedPatients: GetAcceptedPatients(repository: repository),
+              removePatient: RemovePatient(repository),
             );
           },
         ),

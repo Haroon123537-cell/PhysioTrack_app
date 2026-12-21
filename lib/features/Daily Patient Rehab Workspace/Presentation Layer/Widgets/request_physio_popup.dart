@@ -13,7 +13,9 @@ import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Pre
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Entities/user.dart';
 
 import 'package:physiotrack_app/features/Daily Patient Rehab Workspace/Domain Layer/Usecase/get_physios.dart';
+
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 class RequestPhysiotherapistPopup extends StatefulWidget {
@@ -266,7 +268,7 @@ class _PhysiotherapistCard extends StatelessWidget {
                 showDialog(
                   context: context,
                   builder: (context) => RequestConditionPopup(
-                    onSubmit: (condition) async {
+                    onSubmit: (condition, description) async {
                       final patientId = FirebaseAuth.instance.currentUser!.uid;
                       final physiotherapistId = physiotherapist.id;
 
@@ -275,6 +277,7 @@ class _PhysiotherapistCard extends StatelessWidget {
                         patientId: patientId,
                         physiotherapistId: physiotherapistId,
                         condition: condition,
+                        description: description,
                         status: 'pending',
                         createdAt: DateTime.now(),
                       );
@@ -291,14 +294,14 @@ class _PhysiotherapistCard extends StatelessWidget {
 
                         // Send notification request to Node.js server
                         final response = await http.post(
-                          Uri.parse('http://localhost:3000/send-connection-notification'),
+                          Uri.parse(
+                            'http://localhost:3000/send-connection-notification',
+                          ),
                           headers: {
                             'Content-Type': 'application/json',
                             'Authorization': 'Bearer $idToken',
                           },
-                          body: jsonEncode({
-                            'requestId': requestId,
-                          }),
+                          body: jsonEncode({'requestId': requestId}),
                         );
 
                         if (response.statusCode == 200) {

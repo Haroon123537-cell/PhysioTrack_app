@@ -5,6 +5,7 @@ class ConnectionRequestModel {
   final String patientId;
   final String physiotherapistId;
   final String condition;
+  final String description;
   final String status;
   final DateTime createdAt;
 
@@ -15,6 +16,7 @@ class ConnectionRequestModel {
     required this.condition,
     required this.status,
     required this.createdAt,
+    required this.description,
   });
 
   // Convert Firestore data into a model
@@ -27,6 +29,7 @@ class ConnectionRequestModel {
       patientId: map['patientId'] ?? '',
       physiotherapistId: map['physiotherapistId'] ?? '',
       condition: map['condition'] ?? '',
+      description: map['description'] ?? '',
       status: map['status'] ?? 'pending',
       createdAt: map['createdAt'] is Timestamp
           ? (map['createdAt'] as Timestamp).toDate()
@@ -40,6 +43,7 @@ class ConnectionRequestModel {
       'patientId': patientId,
       'physiotherapistId': physiotherapistId,
       'condition': condition,
+      'description': description,
       'status': status,
       'createdAt': Timestamp.fromDate(createdAt),
     };
