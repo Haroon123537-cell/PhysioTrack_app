@@ -4,7 +4,7 @@ import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Domain%20
 class GetExercises {
   final ExerciseRepository repository;
 
-  GetExercises(this.repository);
+  GetExercises({required this.repository});
 
   Future<List<Exercise>> call() {
     return repository.getExercises();

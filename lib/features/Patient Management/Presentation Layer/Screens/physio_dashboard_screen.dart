@@ -13,6 +13,7 @@ import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Pre
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/notification_screen.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/dashboard_summary_card.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/patient_list_tiles.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/assign_new_plan_screen.dart';
 import 'package:provider/provider.dart';
 
 class PhysioDashboardScreen extends StatefulWidget {
@@ -51,6 +52,13 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _openAssignPlanScreen() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const AssignNewPlanScreen()),
+    );
   }
 
   int calculateAge(DateTime dob) {
@@ -485,7 +493,11 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
       bottomNavigationBar: AppBottomNavigationBar(
         items: patientNavItems,
         selectedIndex: 0,
-        onItemSelected: (index) {},
+        onItemSelected: (index) {
+          if (index == 1) {
+            _openAssignPlanScreen();
+          }
+        },
       ),
     );
   }

@@ -44,10 +44,12 @@ class _RequestConditionPopupState extends State<RequestConditionPopup> {
       await widget.onSubmit(condition, description);
 
       if (context.mounted) {
+        // ignore: use_build_context_synchronously
         Navigator.pop(context);
       }
     } catch (error) {
       if (context.mounted) {
+        // ignore: use_build_context_synchronously
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Failed to send request. Please try again.'),

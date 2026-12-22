@@ -287,6 +287,7 @@ class AuthProvider extends ChangeNotifier {
 
     await FirebaseMessaging.instance.requestPermission();
 
+    // ignore: deprecated_member_use
     final token = await FirebaseMessaging.instance.getToken(
       vapidKey: kIsWeb ? _webVapidKey : null,
     );
@@ -300,6 +301,7 @@ class AuthProvider extends ChangeNotifier {
 
     // Listen for token changes
 
+    // ignore: deprecated_member_use
     _tokenSubscription ??= FirebaseMessaging.instance.onTokenRefresh.listen((
       newToken,
     ) async {

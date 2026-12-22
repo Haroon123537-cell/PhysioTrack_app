@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 //import 'package:physiotrack_app/button_test_screen.dart';
@@ -39,6 +40,10 @@ import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Lay
 import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/physio_profile_screen.dart';
 import 'package:physiotrack_app/features/Profile%20Management/State%20Management/profile_provider.dart';
 import 'package:physiotrack_app/features/Recovery%20analytics%20&%20PDF%20tools/Presentation%20Layer/Screen/patient_progress_screen.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Data%20Layer/Data%20Sources/firestore_exercise_data_source.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Data%20Layer/Repositories/exercise_repository_impl.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Domain%20Layer/Usecase/get_exercises.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Providers/exercise_provider.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/assign_new_plan_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/edit_plan_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/patient_plan_screen.dart';
@@ -124,6 +129,15 @@ void main() async {
               removePatient: RemovePatient(repository),
             );
           },
+        ),
+        ChangeNotifierProvider(
+          create: (context) => ExerciseProvider(
+            getExercises: GetExercises(
+              repository: ExerciseRepositoryImpl(
+                FirestoreExerciseDataSource(FirebaseFirestore.instance),
+              ),
+            ),
+          ),
         ),
       ],
       child: const MyApp(),

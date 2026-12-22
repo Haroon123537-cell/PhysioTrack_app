@@ -553,6 +553,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                               status: 'accepted',
                             );
 
+                        // ignore: use_build_context_synchronously
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             backgroundColor: AppColors.secondaryColor,
@@ -566,6 +567,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           ),
                         );
                       } catch (e) {
+                        // ignore: use_build_context_synchronously
                         ScaffoldMessenger.of(context)
                             .showSnackBar(SnackBar(content: Text('Error: $e')));
                       }
