@@ -7,6 +7,7 @@ class PhysiotherapistDataSource {
 
   PhysiotherapistDataSource({required this.firestore});
 
+  // Fetch all verified physiotherapists
   Future<List<UserModel>> getPhysiotherapists() async {
     try {
       final snapshot = await firestore
@@ -24,6 +25,23 @@ class PhysiotherapistDataSource {
       return snapshot.docs.map((doc) {
         return UserModel.fromMap(doc.data(), id: doc.id);
       }).toList();
+    } catch (e, stackTrace) {
+      debugPrint('Physiotherapist fetch error: $e');
+      debugPrint('$stackTrace');
+      rethrow;
+    }
+  }
+
+  // Fetch a specific physiotherapist using their UID
+  Future<UserModel?> getPhysiotherapistById(String userId) async {
+    try {
+      final doc = await firestore.collection('users').doc(userId).get();
+
+      if (!doc.exists || doc.data() == null) {
+        return null;
+      }
+
+      return UserModel.fromMap(doc.data()!, id: doc.id);
     } catch (e, stackTrace) {
       debugPrint('Physiotherapist fetch error: $e');
       debugPrint('$stackTrace');

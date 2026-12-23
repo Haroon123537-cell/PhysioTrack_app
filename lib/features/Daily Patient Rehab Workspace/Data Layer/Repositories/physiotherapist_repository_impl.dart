@@ -11,4 +11,9 @@ class PhysiotherapistRepositoryImpl implements PhysiotherapistRepository {
   Future<List<AppUser>> getPhysiotherapists() async {
     return await physiotherapistDataSource.getPhysiotherapists();
   }
+
+  @override
+  Future<AppUser?> getPhysiotherapistById(String userId) async {
+    return await physiotherapistDataSource.getPhysiotherapistById(userId);
+  }
 }

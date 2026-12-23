@@ -16,6 +16,7 @@ import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Dat
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_physios.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/send_connection_request.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Widgets/request_physio_popup.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/patient_plan_screen.dart';
 
 class PatientHomeScreen extends StatefulWidget {
   const PatientHomeScreen({super.key});
@@ -270,7 +271,16 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
       bottomNavigationBar: AppBottomNavigationBar(
         items: patientNavItems,
         selectedIndex: 0,
-        onItemSelected: (index) {},
+        onItemSelected: (index) {
+          if (index == 1) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const PatientPlanScreen(),
+              ),
+            );
+          }
+        },
       ),
     );
   }

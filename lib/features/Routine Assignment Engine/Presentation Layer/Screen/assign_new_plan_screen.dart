@@ -3,12 +3,15 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
+import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Entities/connection_request.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/connection_request_provider.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Domain%20Layer/Entities/exercises.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Domain%20Layer/Entities/rehab_plan.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Providers/exercise_provider.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Providers/rehab_plan_provider.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/Widgets/exercise_library_card.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/Widgets/patient_selection_dropdown.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/Widgets/section_card.dart';
@@ -96,6 +99,98 @@ class _AssignNewPlanScreenState extends State<AssignNewPlanScreen> {
     setState(() {
       selectedExercises.add(SelectedExerciseItem(exercise: exercise));
     });
+  }
+
+  Future<void> _assignPlan() async {
+    // Validate patient selection.
+    if (selectedPatientId == null) {
+      _showMessage('Please select a patient.');
+      return;
+    }
+
+    // Validate plan name.
+    final planName = _planname.text.trim();
+
+    if (planName.isEmpty) {
+      _showMessage('Please enter a plan name.');
+      return;
+    }
+
+    // Validate selected exercises.
+    if (selectedExercises.isEmpty) {
+      _showMessage('Please add at least one exercise.');
+      return;
+    }
+
+    // Get authenticated physiotherapist ID.
+    final physiotherapistId = FirebaseAuth.instance.currentUser?.uid;
+
+    if (physiotherapistId == null) {
+      _showMessage('Please log in again.');
+      return;
+    }
+
+    // Convert selected exercises into domain entities.
+    final planExercises = selectedExercises.map((item) {
+      return PlanExercise(
+        exerciseId: item.exercise.id,
+        name: item.exercise.name,
+        instructions: item.exercise.instructions,
+        videoUrl: item.exercise.videoUrl,
+        sets: item.sets,
+        reps: item.reps,
+        holdDuration: item.holdDuration,
+        frequencyPerWeek: item.frequencyPerWeek,
+      );
+    }).toList();
+
+    // Create rehabilitation plan.
+    final plan = RehabPlan(
+      id: '',
+      patientId: selectedPatientId!,
+      physiotherapistId: physiotherapistId,
+      planName: planName,
+      duration: _selectedDuration,
+      status: 'active',
+      assignedAt: null,
+      updatedAt: null,
+      exercises: planExercises,
+    );
+
+    final provider = context.read<RehabPlanProvider>();
+
+    final planId = await provider.assignPlan(plan);
+
+    if (!mounted) return;
+
+    if (planId != null) {
+      _showMessage('Rehabilitation plan assigned successfully.');
+
+      setState(() {
+        _planname.clear();
+        selectedPatientId = null;
+        selectedExercises.clear();
+        _selectedDuration = '1 Week';
+      });
+    } else {
+      _showMessage(
+        provider.operationErrorMessage ??
+            'Unable to assign rehabilitation plan.',
+      );
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: ResponsiveText(
+          text: message,
+          type: AppTextType.body,
+          customStyle: TextStyle(color: AppColors.surfaceColor),
+        ),
+        backgroundColor: AppColors.secondaryColor,
+      ),
+    );
   }
 
   Future<void> _openExerciseVideo(String videoUrl) async {
@@ -284,6 +379,13 @@ class _AssignNewPlanScreenState extends State<AssignNewPlanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+
+    final buttonPadding = width < 600
+        ? AppSpacing.mobileLargeSpace
+        : width < 1024
+        ? AppSpacing.tabletLargeSpace
+        : AppSpacing.webLargeSpace;
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
@@ -518,18 +620,45 @@ class _AssignNewPlanScreenState extends State<AssignNewPlanScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.secondaryColor,
+                      style: AppButtonTheme.primary(
+                        horizontalPadding: buttonPadding,
                       ),
-                      onPressed: () {},
-                      child: Center(
-                        child: ResponsiveText(
-                          text: 'Assign New Plan',
-                          type: AppTextType.button,
-                          customStyle: TextStyle(color: AppColors.surfaceColor),
-                        ),
+                      onPressed: context.watch<RehabPlanProvider>().isProcessing
+                          ? null
+                          : _assignPlan,
+                      child: Consumer<RehabPlanProvider>(
+                        builder: (context, provider, child) {
+                          return Center(
+                            child: provider.isProcessing
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.surfaceColor,
+                                    ),
+                                  )
+                                : ResponsiveText(
+                                    text: 'Assign New Plan',
+                                    type: AppTextType.button,
+                                    customStyle: TextStyle(
+                                      color: AppColors.surfaceColor,
+                                    ),
+                                  ),
+                          );
+                        },
                       ),
                     ),
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileLargeSpace,
+                    tablet: AppSpacing.tabletLargeSpace,
+                    web: AppSpacing.webLargeSpace,
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileLargeSpace,
+                    tablet: AppSpacing.tabletLargeSpace,
+                    web: AppSpacing.webLargeSpace,
                   ),
                 ],
               ),

@@ -2,4 +2,7 @@ import 'package:physiotrack_app/features/Multi-role Authentication/Domain Layer/
 
 abstract class PhysiotherapistRepository {
   Future<List<AppUser>> getPhysiotherapists();
+
+  // Fetch one physiotherapist using their UID.
+  Future<AppUser?> getPhysiotherapistById(String userId);
 }

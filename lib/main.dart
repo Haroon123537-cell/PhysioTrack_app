@@ -6,14 +6,18 @@ import 'package:firebase_core/firebase_core.dart';
 //import 'package:physiotrack_app/core/space_testing.dart';
 import 'package:physiotrack_app/core/theme/app_theme.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Data%20Sources/firestore_connection_request_data_source.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Data%20Sources/firestore_user_data_source.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Repositories/connection_request_repository_impl.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Repositories/physiotherapist_repository_impl.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/delete_connection_request.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_accepted_patients.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_patient_details.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_physiotherapist_by_id.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_physiotherapist_requests.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/remove_patient.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/update_connection_request_status.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/connection_request_provider.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/physiotherapist_provider.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Screens/patient_home_screen.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Data%20Layer/Data%20Sources/firebase_auth_datasource.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Data%20Layer/Data%20Sources/firestore_user_profile.dart';
@@ -41,9 +45,18 @@ import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Lay
 import 'package:physiotrack_app/features/Profile%20Management/State%20Management/profile_provider.dart';
 import 'package:physiotrack_app/features/Recovery%20analytics%20&%20PDF%20tools/Presentation%20Layer/Screen/patient_progress_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Data%20Layer/Data%20Sources/firestore_exercise_data_source.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Data%20Layer/Data%20Sources/firestore_rehab_plan_data_source.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Data%20Layer/Repositories/exercise_repository_impl.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Data%20Layer/Repositories/rehab_plan_repository_impl.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Domain%20Layer/Usecase/assign_rehab_plan.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Domain%20Layer/Usecase/get_exercises.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Domain%20Layer/Usecase/get_patient_rehab_plans.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Domain%20Layer/Usecase/get_physiotherapist_rehab_plans.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Domain%20Layer/Usecase/get_rehab_plan_by_id.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Domain%20Layer/Usecase/update_plan_status.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Domain%20Layer/Usecase/update_rehab_plan.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Providers/exercise_provider.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Providers/rehab_plan_provider.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/assign_new_plan_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/edit_plan_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/patient_plan_screen.dart';
@@ -138,6 +151,45 @@ void main() async {
               ),
             ),
           ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) {
+            final dataSource = FirestoreRehabPlanDataSource(
+              firestore: FirebaseFirestore.instance,
+            );
+
+            final repository = RehabPlanRepositoryImpl(dataSource: dataSource);
+
+            return RehabPlanProvider(
+              assignRehabPlan: AssignRehabPlan(repository: repository),
+              getPatientRehabPlans: GetPatientRehabPlans(
+                repository: repository,
+              ),
+              getPhysiotherapistRehabPlans: GetPhysiotherapistRehabPlans(
+                repository: repository,
+              ),
+              getRehabPlanById: GetRehabPlanById(repository: repository),
+              updateRehabPlan: UpdateRehabPlan(repository: repository),
+              updatePlanStatus: UpdatePlanStatus(repository: repository),
+            );
+          },
+        ),
+        ChangeNotifierProvider(
+          create: (_) {
+            final dataSource = PhysiotherapistDataSource(
+              firestore: FirebaseFirestore.instance,
+            );
+
+            final repository = PhysiotherapistRepositoryImpl(
+              physiotherapistDataSource: dataSource,
+            );
+
+            return PhysiotherapistProvider(
+              getPhysiotherapistById: GetPhysiotherapistById(
+                repository: repository,
+              ),
+            );
+          },
         ),
       ],
       child: const MyApp(),
