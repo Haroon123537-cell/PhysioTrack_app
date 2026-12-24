@@ -13,7 +13,9 @@ import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Pre
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/notification_screen.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/dashboard_summary_card.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/patient_list_tiles.dart';
+import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/physio_profile_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/assign_new_plan_screen.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/plan_screen.dart';
 import 'package:provider/provider.dart';
 
 class PhysioDashboardScreen extends StatefulWidget {
@@ -495,7 +497,22 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
         selectedIndex: 0,
         onItemSelected: (index) {
           if (index == 1) {
-            _openAssignPlanScreen();
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: ((context) => PlanScreen())),
+            );
+          } else if (index == 0) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: ((context) => PhysioDashboardScreen()),
+              ),
+            );
+          } else if (index == 3) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: ((context) => PhysioProfileScreen())),
+            );
           }
         },
       ),

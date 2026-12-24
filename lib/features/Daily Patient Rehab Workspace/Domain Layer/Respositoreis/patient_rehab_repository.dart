@@ -5,4 +5,5 @@ abstract class PhysiotherapistRepository {
 
   // Fetch one physiotherapist using their UID.
   Future<AppUser?> getPhysiotherapistById(String userId);
+  Future<AppUser?> getPatientById(String patientId);
 }

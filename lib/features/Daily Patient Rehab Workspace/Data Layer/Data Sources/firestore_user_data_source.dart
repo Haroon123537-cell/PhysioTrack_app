@@ -48,4 +48,21 @@ class PhysiotherapistDataSource {
       rethrow;
     }
   }
+
+  // Fetch a specific patient using their UID
+  Future<UserModel?> getPatientById(String patientId) async {
+    try {
+      final doc = await firestore.collection('users').doc(patientId).get();
+
+      if (!doc.exists || doc.data() == null) {
+        return null;
+      }
+
+      return UserModel.fromMap(doc.data()!, id: doc.id);
+    } catch (e, stackTrace) {
+      debugPrint('Patient fetch error: $e');
+      debugPrint('$stackTrace');
+      rethrow;
+    }
+  }
 }

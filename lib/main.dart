@@ -11,12 +11,14 @@ import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Dat
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Repositories/physiotherapist_repository_impl.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/delete_connection_request.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_accepted_patients.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_patient_by_id.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_patient_details.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_physiotherapist_by_id.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_physiotherapist_requests.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/remove_patient.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/update_connection_request_status.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/connection_request_provider.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/patient_provider.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/physiotherapist_provider.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Screens/patient_home_screen.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Data%20Layer/Data%20Sources/firebase_auth_datasource.dart';
@@ -191,6 +193,22 @@ void main() async {
             );
           },
         ),
+
+        ChangeNotifierProvider(
+          create: (_) {
+            final dataSource = PhysiotherapistDataSource(
+              firestore: FirebaseFirestore.instance,
+            );
+
+            final repository = PhysiotherapistRepositoryImpl(
+              physiotherapistDataSource: dataSource,
+            );
+
+            return PatientProvider(
+              getPatientById: GetPatientById(repository: repository),
+            );
+          },
+        ),
       ],
       child: const MyApp(),
     ),
@@ -220,7 +238,11 @@ class MyApp extends StatelessWidget {
         '/phsio_profile': (context) => const PhysioProfileScreen(),
         '/patient_progress': (context) => const PatientProgressScreen(),
         //'/patient_home_screen': (context) => const PatientHomeScreen(),
-        'edit_plan': (context) => const EditPlanScreen(),
+        'edit_plan': (context) {
+          final planId = ModalRoute.of(context)!.settings.arguments as String;
+
+          return EditPlanScreen(planId: planId);
+        },
         '/assign_plan': (context) => const AssignNewPlanScreen(),
         '/patient_plan_screen': (context) => const PatientPlanScreen(),
         '/plan_screen': (context) => const PlanScreen(),
