@@ -26,6 +26,7 @@ class _EditPlanScreenState extends State<EditPlanScreen> {
   RehabPlan? currentPlan;
   bool isScreenLoading = true;
   String? screenError;
+  bool isloading = false;
 
   final TextEditingController _planNameController = TextEditingController();
 
@@ -41,6 +42,83 @@ class _EditPlanScreenState extends State<EditPlanScreen> {
     '8 Weeks',
     '12 Weeks',
   ];
+
+  Future<void> _saveChanges() async {
+    // Check whether the plan is available.
+    if (currentPlan == null) return;
+
+    // Validate plan name.
+    if (_planNameController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a plan name.')),
+      );
+      return;
+    }
+
+    if (selectedDuration == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.surfaceColor,
+          content: ResponsiveText(
+            text: 'Please select plan duration.',
+            type: AppTextType.body,
+            customStyle: TextStyle(color: AppColors.secondaryColor),
+          ),
+        ),
+      );
+      return;
+    }
+
+    // Create updated plan using the existing plan information.
+    final updatedPlan = RehabPlan(
+      id: currentPlan!.id,
+      patientId: currentPlan!.patientId,
+      physiotherapistId: currentPlan!.physiotherapistId,
+      planName: _planNameController.text.trim(),
+      duration: selectedDuration!,
+      status: currentPlan!.status,
+      assignedAt: currentPlan!.assignedAt,
+      updatedAt: DateTime.now(),
+      exercises: editedExercises,
+    );
+
+    // Call the existing provider.
+    final success = await context.read<RehabPlanProvider>().updatePlan(
+      updatedPlan,
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.surfaceColor,
+          content: ResponsiveText(
+            text: 'Rehabilitation plan updated successfully!',
+            type: AppTextType.body,
+            customStyle: TextStyle(color: AppColors.secondaryColor),
+          ),
+        ),
+      );
+
+      Navigator.pop(context);
+    } else {
+      final errorMessage = context
+          .read<RehabPlanProvider>()
+          .operationErrorMessage;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.surfaceColor,
+          content: ResponsiveText(
+            text: errorMessage ?? 'Failed to update rehabilitation plan.',
+            type: AppTextType.body,
+            customStyle: TextStyle(color: AppColors.secondaryColor),
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -139,7 +217,7 @@ class _EditPlanScreenState extends State<EditPlanScreen> {
         border: Border.all(color: const Color(0xFFD5E2DF), width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -295,7 +373,7 @@ class _EditPlanScreenState extends State<EditPlanScreen> {
                       web: AppSpacing.webVerySmallSpace,
                     ),
                     DropdownButtonFormField<String>(
-                      value: selectedDuration,
+                      initialValue: selectedDuration,
                       isExpanded: true,
                       decoration: InputDecoration(
                         filled: true,
@@ -432,7 +510,16 @@ class _EditPlanScreenState extends State<EditPlanScreen> {
                             tablet: AppSpacing.tabletLargeSpace,
                             web: AppSpacing.webLargeSpace,
                           ),
-
+                          ResponsiveGap(
+                            mobile: AppSpacing.mobileLargeSpace,
+                            tablet: AppSpacing.tabletLargeSpace,
+                            web: AppSpacing.webLargeSpace,
+                          ),
+                          ResponsiveGap(
+                            mobile: AppSpacing.mobileLargeSpace,
+                            tablet: AppSpacing.tabletLargeSpace,
+                            web: AppSpacing.webLargeSpace,
+                          ),
                           // We will add the Plan Details and Exercises cards here.
                           SizedBox(
                             width: double.infinity,
@@ -440,13 +527,37 @@ class _EditPlanScreenState extends State<EditPlanScreen> {
                               style: AppButtonTheme.primary(
                                 horizontalPadding: buttonPadding,
                               ),
-                              onPressed: () {},
-                              child: ResponsiveText(
-                                text: 'Save Changes',
-                                type: AppTextType.button,
-                                customStyle: CommonTextStyles.primaryButton,
-                              ),
+                              onPressed:
+                                  context
+                                      .watch<RehabPlanProvider>()
+                                      .isProcessing
+                                  ? null
+                                  : _saveChanges,
+                              child:
+                                  context
+                                      .watch<RehabPlanProvider>()
+                                      .isProcessing
+                                  ? CircularProgressIndicator(
+                                      color: AppColors.primaryColor,
+                                      strokeWidth: 2,
+                                    )
+                                  : ResponsiveText(
+                                      text: 'Save Changes',
+                                      type: AppTextType.button,
+                                      customStyle:
+                                          CommonTextStyles.primaryButton,
+                                    ),
                             ),
+                          ),
+                          ResponsiveGap(
+                            mobile: AppSpacing.mobileLargeSpace,
+                            tablet: AppSpacing.tabletLargeSpace,
+                            web: AppSpacing.webLargeSpace,
+                          ),
+                          ResponsiveGap(
+                            mobile: AppSpacing.mobileLargeSpace,
+                            tablet: AppSpacing.tabletLargeSpace,
+                            web: AppSpacing.webLargeSpace,
                           ),
                         ],
                       ),

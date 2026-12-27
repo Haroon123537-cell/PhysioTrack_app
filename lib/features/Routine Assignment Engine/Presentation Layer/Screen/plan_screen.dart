@@ -327,11 +327,7 @@ class _PlanScreenState extends State<PlanScreen> {
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: ResponsiveText(
-          text: 'PhysioTrack',
-          type: AppTextType.sectionHeading,
-          customStyle: TextStyle(color: Color(0xff1985cb)),
-        ),
+        title: Image.asset('assets/images/wellness_logo.png', height: 50),
       ),
 
       body: SafeArea(

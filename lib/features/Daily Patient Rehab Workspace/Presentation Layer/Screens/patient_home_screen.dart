@@ -16,7 +16,10 @@ import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Dat
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_physios.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/send_connection_request.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Widgets/request_physio_popup.dart';
+import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/get_user_data.dart';
+import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/patient_profile_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/patient_plan_screen.dart';
+import 'package:provider/provider.dart';
 
 class PatientHomeScreen extends StatefulWidget {
   const PatientHomeScreen({super.key});
@@ -33,10 +36,11 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
     BottomNavItem(label: 'Profile', icon: Icons.person),
   ];
   late final GetPhysiotherapists _getPhysiotherapists;
-
+  String patientName = 'Patient';
   @override
   void initState() {
     super.initState();
+    _loadPatientName();
 
     final dataSource = PhysiotherapistDataSource(
       firestore: FirebaseFirestore.instance,
@@ -47,6 +51,20 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
     );
 
     _getPhysiotherapists = GetPhysiotherapists(repository);
+  }
+
+  Future<void> _loadPatientName() async {
+    final getCurrentUser = context.read<GetCurrentUser>();
+
+    final user = await getCurrentUser();
+
+    if (!mounted) return;
+
+    if (user != null) {
+      setState(() {
+        patientName = user.fullName;
+      });
+    }
   }
 
   @override
@@ -63,16 +81,16 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surfaceColor,
         centerTitle: true,
-        title: ResponsiveText(
-          text: 'PhysioTrack',
-          type: AppTextType.mainHeading,
-          customStyle: TextStyle(color: AppColors.secondaryColor),
-        ),
+        title: Image.asset('assets/images/green_wellness_logo.png', height: 50),
         actions: [
           IconButton(
             onPressed: () {},
-            icon: Icon(Icons.notifications_outlined),
+            icon: Icon(
+              Icons.notifications_none_outlined,
+              size: AppDimensions.dashboardIconSize(width),
+            ),
           ),
+          SizedBox(width: 10),
         ],
       ),
       body: SafeArea(
@@ -91,7 +109,7 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                   Row(
                     children: [
                       ResponsiveText(
-                        text: 'Welcome, ',
+                        text: 'Welcome, $patientName ',
                         type: AppTextType.mainHeading,
                       ),
                       const SizedBox(width: 8),
@@ -255,10 +273,18 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                         horizontalPadding: buttonPadding,
                       ),
                       onPressed: () {},
-                      child: ResponsiveText(
-                        text: "Send today's progress",
-                        type: AppTextType.button,
-                        customStyle: CommonTextStyles.primaryButton,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon((Icons.send_outlined)),
+                          SizedBox(width: 10),
+                          ResponsiveText(
+                            text: "Send today's progress",
+                            type: AppTextType.button,
+                            customStyle: CommonTextStyles.primaryButton,
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -277,6 +303,20 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
               context,
               MaterialPageRoute(
                 builder: (context) => const PatientPlanScreen(),
+              ),
+            );
+          } else if (index == 3) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const PatientProfileScreen(),
+              ),
+            );
+          } else if (index == 0) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const PatientHomeScreen(),
               ),
             );
           }

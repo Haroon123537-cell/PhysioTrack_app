@@ -287,7 +287,7 @@ class _EditPlanExercisesCardState extends State<EditPlanExercisesCard> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<int>(
-        value: value,
+        initialValue: value,
         isExpanded: true,
         decoration: InputDecoration(
           labelText: label,
@@ -339,7 +339,7 @@ class _EditPlanExercisesCardState extends State<EditPlanExercisesCard> {
             web: AppSpacing.webVerySmallSpace,
           ),
           DropdownButtonFormField<int>(
-            value: value,
+            initialValue: value,
             isExpanded: true,
             decoration: InputDecoration(
               contentPadding: const EdgeInsets.symmetric(

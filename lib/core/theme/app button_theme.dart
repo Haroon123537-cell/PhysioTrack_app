@@ -53,10 +53,6 @@ class AppButtonTheme {
 
       textStyle: CommonTextStyles.button,
 
-      minimumSize: Size(0, height),
-
-      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-
       shape: _buttonShape(),
       elevation: 0,
       tapTargetSize: _tapTarget,
@@ -106,8 +102,7 @@ class AppButtonTheme {
 
       minimumSize: Size(0, height),
 
-      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-
+      //padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       shape: _buttonShape(),
       tapTargetSize: _tapTarget,
     );

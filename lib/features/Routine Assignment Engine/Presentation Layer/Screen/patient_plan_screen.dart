@@ -4,8 +4,10 @@ import 'package:physiotrack_app/core/Reusable_widgets/bottom_bar.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
+import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/physiotherapist_provider.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Screens/patient_home_screen.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/patient_profile_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Providers/rehab_plan_provider.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/Widgets/patient_plan_exercise_card.dart';
@@ -312,17 +314,24 @@ class _PatientPlanScreenState extends State<PatientPlanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final double width = MediaQuery.of(context).size.width;
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
         backgroundColor: AppColors.surfaceColor,
         centerTitle: true,
-        title: ResponsiveText(
-          text: 'PhysioTrack',
-          type: AppTextType.sectionHeading,
-          customStyle: TextStyle(color: AppColors.secondaryColor),
-        ),
-        actions: [Icon(Icons.notifications)],
+        title: Image.asset('assets/images/green_wellness_logo.png', height: 50),
+        actions: [
+          IconButton(
+            onPressed: () {},
+            icon: Icon(
+              Icons.notifications_none_outlined,
+              size: AppDimensions.dashboardIconSize(width),
+            ),
+          ),
+          SizedBox(width: 10),
+        ],
       ),
 
       body: SafeArea(
@@ -334,6 +343,7 @@ class _PatientPlanScreenState extends State<PatientPlanScreen> {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   ResponsiveGap(
@@ -437,11 +447,31 @@ class _PatientPlanScreenState extends State<PatientPlanScreen> {
                   ),
                   Row(
                     children: [
-                      Icon(Icons.info_outline),
+                      Icon(Icons.info_outline, color: AppColors.secondaryColor),
                       SizedBox(width: 8),
                       ResponsiveText(
                         text: 'This is your complete rehabilition plan. To record todays progress go to ',
                         type: AppTextType.smallBody,
+                      ),
+
+                      TextButton(
+                        style: TextButton.styleFrom(),
+                        onPressed: () {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => PatientHomeScreen(),
+                            ),
+                          );
+                        },
+                        child: ResponsiveText(
+                          text: 'Home.',
+
+                          type: AppTextType.smallBody,
+                          customStyle: TextStyle(
+                            color: AppColors.secondaryColor,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -465,8 +495,21 @@ class _PatientPlanScreenState extends State<PatientPlanScreen> {
         items: patientNavItems,
         selectedIndex: 0,
         onItemSelected: (index) {
-          if (index == 2) {
-            PatientProfileScreen();
+          if (index == 3) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => PatientProfileScreen()),
+            );
+          } else if (index == 1) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => PatientPlanScreen()),
+            );
+          } else if (index == 0) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => PatientHomeScreen()),
+            );
           }
         },
       ),
