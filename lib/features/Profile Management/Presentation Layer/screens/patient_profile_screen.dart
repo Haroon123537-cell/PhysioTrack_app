@@ -200,15 +200,7 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
         backgroundColor: AppColors.surfaceColor,
-        title: ResponsiveText(
-          text: "PhysioTrack",
-          type: AppTextType.sectionHeading,
-          customStyle: const TextStyle(
-            fontWeight: FontWeight.w700,
-            color: AppColors.primaryColor,
-            fontSize: 20,
-          ),
-        ),
+        title: Image.asset('assets/images/green_wellness_logo.png', height: 50),
         centerTitle: true,
         actions: [
           Stack(
@@ -226,9 +218,9 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
               ),
             ],
           ),
+          SizedBox(width: 12),
         ],
       ),
-      drawer: Drawer(),
       body: Consumer<ProfileProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
@@ -562,9 +554,7 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                                   MediaQuery.sizeOf(context).width,
                                 ),
                               ),
-                              onTap: () {
-                                // Change password functionality will be added later.
-                              },
+                              onTap: openChangePassword,
                             ),
 
                             const Divider(
@@ -597,7 +587,6 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                                   MediaQuery.sizeOf(context).width,
                                 ),
                               ),
-                              onTap: openChangePassword,
 
                               // Download functionality will be added later.
                             ),
@@ -643,7 +632,27 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
       bottomNavigationBar: AppBottomNavigationBar(
         items: patientNavItems,
         selectedIndex: 3,
-        onItemSelected: (index) {},
+        onItemSelected: (index) {
+          if (index == 1) {
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/patient_plan_screen',
+              (route) => false,
+            );
+          } else if (index == 0) {
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/patient_home_screen',
+              (route) => false,
+            );
+          } else if (index == 3) {
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/patient_profile',
+              (route) => false,
+            );
+          }
+        },
       ),
     );
   }

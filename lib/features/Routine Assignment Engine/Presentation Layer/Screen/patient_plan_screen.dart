@@ -495,20 +495,23 @@ class _PatientPlanScreenState extends State<PatientPlanScreen> {
         items: patientNavItems,
         selectedIndex: 0,
         onItemSelected: (index) {
-          if (index == 3) {
-            Navigator.pushReplacement(
+          if (index == 1) {
+            Navigator.pushNamedAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: (context) => PatientProfileScreen()),
-            );
-          } else if (index == 1) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => PatientPlanScreen()),
+              '/patient_plan_screen',
+              (route) => false,
             );
           } else if (index == 0) {
-            Navigator.pushReplacement(
+            Navigator.pushNamedAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: (context) => PatientHomeScreen()),
+              '/patient_home_screen',
+              (route) => false,
+            );
+          } else if (index == 3) {
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/patient_profile',
+              (route) => false,
             );
           }
         },

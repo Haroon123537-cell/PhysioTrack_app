@@ -40,16 +40,22 @@ class _NotificationScreenState extends State<NotificationScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surfaceColor,
         elevation: 0,
-        centerTitle: true,
         leading: IconButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: () {
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/physio_dashboard',
+              (route) => false,
+            );
+          },
           icon: const Icon(Icons.arrow_back, color: AppColors.textColor),
         ),
-        title: ResponsiveText(
-          text: 'Notifications',
-          type: AppTextType.mainHeading,
-          customStyle: const TextStyle(color: AppColors.textColor),
+
+        title: Image.asset(
+          'assets/images/physiotrack_motion_logo.png',
+          height: 50,
         ),
+        centerTitle: true,
       ),
       body: Column(
         children: [

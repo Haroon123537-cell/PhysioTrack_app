@@ -410,21 +410,22 @@ class _PlanScreenState extends State<PlanScreen> {
         selectedIndex: 1,
         onItemSelected: (index) {
           if (index == 1) {
-            Navigator.pushReplacement(
+            Navigator.pushNamedAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: ((context) => PlanScreen())),
+              '/plan_screen',
+              (route) => false,
             );
           } else if (index == 0) {
-            Navigator.pushReplacement(
+            Navigator.pushNamedAndRemoveUntil(
               context,
-              MaterialPageRoute(
-                builder: ((context) => PhysioDashboardScreen()),
-              ),
+              '/physio_dashboard',
+              (route) => false,
             );
           } else if (index == 3) {
-            Navigator.pushReplacement(
+            Navigator.pushNamedAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: ((context) => PhysioProfileScreen())),
+              '/phsio_profile',
+              (route) => false,
             );
           }
         },

@@ -217,14 +217,9 @@ class _PhysioProfileScreenState extends State<PhysioProfileScreen> {
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
         backgroundColor: AppColors.surfaceColor,
-        title: ResponsiveText(
-          text: "PhysioTrack",
-          type: AppTextType.sectionHeading,
-          customStyle: const TextStyle(
-            fontWeight: FontWeight.w700,
-            color: AppColors.primaryColor,
-            fontSize: 20,
-          ),
+        title: Image.asset(
+          'assets/images/physiotrack_motion_logo.png',
+          height: 50,
         ),
         centerTitle: true,
         actions: [
@@ -241,9 +236,10 @@ class _PhysioProfileScreenState extends State<PhysioProfileScreen> {
               ),
             ],
           ),
+          SizedBox(width: 15),
         ],
       ),
-      drawer: Drawer(),
+
       body: Consumer<ProfileProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
@@ -710,21 +706,22 @@ class _PhysioProfileScreenState extends State<PhysioProfileScreen> {
         selectedIndex: 3,
         onItemSelected: (index) {
           if (index == 1) {
-            Navigator.pushReplacement(
+            Navigator.pushNamedAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: ((context) => PlanScreen())),
+              '/plan_screen',
+              (route) => false,
             );
           } else if (index == 0) {
-            Navigator.pushReplacement(
+            Navigator.pushNamedAndRemoveUntil(
               context,
-              MaterialPageRoute(
-                builder: ((context) => PhysioDashboardScreen()),
-              ),
+              '/physio_dashboard',
+              (route) => false,
             );
           } else if (index == 3) {
-            Navigator.pushReplacement(
+            Navigator.pushNamedAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: ((context) => PhysioProfileScreen())),
+              '/phsio_profile',
+              (route) => false,
             );
           }
         },

@@ -82,6 +82,7 @@ flutter:
     - assets/images/hand_image.png
     - assets/images/wellness_logo.png
     - assets/images/green_wellness_logo.png
+    - assets/images/physiotrack_motion_logo.png
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see

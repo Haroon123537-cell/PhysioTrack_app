@@ -299,25 +299,22 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
         selectedIndex: 0,
         onItemSelected: (index) {
           if (index == 1) {
-            Navigator.push(
+            Navigator.pushNamedAndRemoveUntil(
               context,
-              MaterialPageRoute(
-                builder: (context) => const PatientPlanScreen(),
-              ),
-            );
-          } else if (index == 3) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const PatientProfileScreen(),
-              ),
+              '/patient_plan_screen',
+              (route) => false,
             );
           } else if (index == 0) {
-            Navigator.push(
+            Navigator.pushNamedAndRemoveUntil(
               context,
-              MaterialPageRoute(
-                builder: (context) => const PatientHomeScreen(),
-              ),
+              '/patient_home_screen',
+              (route) => false,
+            );
+          } else if (index == 3) {
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/patient_profile',
+              (route) => false,
             );
           }
         },

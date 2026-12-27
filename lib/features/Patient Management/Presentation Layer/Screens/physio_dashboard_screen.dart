@@ -13,7 +13,7 @@ import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Pre
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/notification_screen.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/dashboard_summary_card.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/patient_list_tiles.dart';
-import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/physio_profile_screen.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Providers/rehab_plan_provider.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/assign_new_plan_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/plan_screen.dart';
 import 'package:provider/provider.dart';
@@ -36,6 +36,7 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
   ];
 
   @override
+  @override
   void initState() {
     super.initState();
 
@@ -43,7 +44,13 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
       final user = FirebaseAuth.instance.currentUser;
 
       if (user != null && mounted) {
+        // Listen to this physiotherapist's accepted patients.
         context.read<ConnectionRequestProvider>().listenToAcceptedPatients(
+          user.uid,
+        );
+
+        // Listen to plans created by this physiotherapist.
+        context.read<RehabPlanProvider>().listenToPhysiotherapistPlans(
           user.uid,
         );
       }
@@ -54,13 +61,6 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
-  }
-
-  void _openAssignPlanScreen() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const AssignNewPlanScreen()),
-    );
   }
 
   int calculateAge(DateTime dob) {
@@ -80,8 +80,15 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final connectionProvider = context.watch<ConnectionRequestProvider>();
+    final rehabPlanProvider = context.watch<RehabPlanProvider>();
+
     final acceptedPatients = connectionProvider.acceptedPatients;
     final totalPatients = acceptedPatients.length;
+
+    // Count only active plans belonging to this physiotherapist.
+    final activePlansCount = rehabPlanProvider.physiotherapistPlans
+        .where((plan) => plan.status.toLowerCase() == 'active')
+        .length;
 
     final buttonWidth = width < 600
         ? 155.0
@@ -99,15 +106,8 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
         centerTitle: true,
-        title: ResponsiveText(
-          text: 'PhysioTrack',
-          type: AppTextType.sectionHeading,
-          customStyle: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: AppColors.primaryColor,
-          ),
-        ),
+        title: Image.asset('assets/images/wellness_logo.png', height: 50),
+
         actions: [
           IconButton(
             onPressed: () {
@@ -122,22 +122,18 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
               MediaQuery.of(context).size.width,
             ),
           ),
-          ResponsiveGap(
-            mobile: AppSpacing.mobileSmallSpace,
-            tablet: AppSpacing.tabletSmallSpace,
-            web: AppSpacing.webSmallSpace,
-          ),
+          SizedBox(width: 12),
 
           CircleAvatar(
             radius: 22,
             backgroundColor: AppColors.backgroundColor,
-            child: const Icon(Icons.person, color: AppColors.primaryColor),
+            child: Icon(
+              Icons.person,
+              color: AppColors.primaryColor,
+              size: AppDimensions.dashboardIconSize(width),
+            ),
           ),
-          ResponsiveGap(
-            mobile: AppSpacing.mobileSmallSpace,
-            tablet: AppSpacing.tabletSmallSpace,
-            web: AppSpacing.webSmallSpace,
-          ),
+          SizedBox(width: 15),
         ],
       ),
       body: SafeArea(
@@ -189,7 +185,7 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                         child: DashboardSummaryCard(
                           title: 'Total Patients',
                           value: totalPatients.toString(),
-                          description: '11 Existing • 1 New',
+                          description: 'Your accepted patients',
                           icon: Icons.people_outline,
                           iconColor: const Color(0xFF008F70),
                           iconBackgroundColor: AppColors.primaryColor
@@ -200,14 +196,38 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                       const SizedBox(width: 12),
 
                       Expanded(
-                        child: DashboardSummaryCard(
-                          title: 'Active Plans',
-                          value: '8',
-                          description:
-                              'Rehabilitation plans currently in progress',
-                          icon: Icons.assignment_outlined,
-                          iconColor: AppColors.secondaryColor,
-                          iconBackgroundColor: const Color(0xFFE2F2FA),
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            hoverColor: AppColors.primaryColor.withValues(
+                              alpha: 0.08,
+                            ),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => PlanScreen(),
+                                ),
+                              );
+                            },
+                            child: DashboardSummaryCard(
+                              title: 'Active Plans',
+                              value:
+                                  rehabPlanProvider.physiotherapistPlansLoading
+                                  ? '...'
+                                  : rehabPlanProvider
+                                            .physiotherapistPlansErrorMessage !=
+                                        null
+                                  ? '—'
+                                  : activePlansCount.toString(),
+                              description:
+                                  'Rehabilitation plans currently in progress',
+                              icon: Icons.assignment_outlined,
+                              iconColor: AppColors.secondaryColor,
+                              iconBackgroundColor: const Color(0xFFE2F2FA),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -298,7 +318,14 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                       SizedBox(
                         width: buttonWidth,
                         child: ElevatedButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => AssignNewPlanScreen(),
+                              ),
+                            );
+                          },
                           style: AppButtonTheme.secondary(
                             horizontalPadding: buttonPadding,
                           ),
@@ -485,6 +512,11 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                         );
                       },
                     ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileVeryLargeSpace,
+                    tablet: AppSpacing.tabletVeryLargeSpace,
+                    web: AppSpacing.webVeryLargeSpace,
+                  ),
                 ],
               ),
             ),
@@ -497,21 +529,22 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
         selectedIndex: 0,
         onItemSelected: (index) {
           if (index == 1) {
-            Navigator.pushReplacement(
+            Navigator.pushNamedAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: ((context) => PlanScreen())),
+              '/plan_screen',
+              (route) => false,
             );
           } else if (index == 0) {
-            Navigator.pushReplacement(
+            Navigator.pushNamedAndRemoveUntil(
               context,
-              MaterialPageRoute(
-                builder: ((context) => PhysioDashboardScreen()),
-              ),
+              '/physio_dashboard',
+              (route) => false,
             );
           } else if (index == 3) {
-            Navigator.pushReplacement(
+            Navigator.pushNamedAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: ((context) => PhysioProfileScreen())),
+              '/phsio_profile',
+              (route) => false,
             );
           }
         },
