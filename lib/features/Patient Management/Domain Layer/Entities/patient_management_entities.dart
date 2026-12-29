@@ -107,17 +107,17 @@ class ExerciseActivityEntity {
   final String patientId;
   final String exerciseName;
   final String status;
-  final DateTime completedAt;
-  final String difficulty;
-  final int painScore;
+  final DateTime? completedAt;
+  final String? difficulty;
+  final int? painScore;
 
   const ExerciseActivityEntity({
     required this.id,
     required this.patientId,
     required this.exerciseName,
     required this.status,
-    required this.completedAt,
-    required this.difficulty,
-    required this.painScore,
+    this.completedAt,
+    this.difficulty,
+    this.painScore,
   });
 }

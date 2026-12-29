@@ -86,7 +86,7 @@ class _PasswordResetDialogState extends State<PasswordResetDialog> {
 
                 // Heading
                 ResponsiveText(
-                  text: 'Password Resest\nSuccessful!',
+                  text: 'Password Reset\nSuccessful!',
                   type: AppTextType.mainHeading,
                   textAlign: TextAlign.center,
                 ),
@@ -116,7 +116,17 @@ class _PasswordResetDialogState extends State<PasswordResetDialog> {
                       horizontalPadding: buttonPadding,
                     ),
                     onPressed: () {
-                      Navigator.pop(context);
+                      final navigator = Navigator.of(
+                        context,
+                        rootNavigator: true,
+                      );
+
+                      navigator.pop();
+
+                      navigator.pushNamedAndRemoveUntil(
+                        '/login',
+                        (route) => false,
+                      );
                     },
                     child: ResponsiveText(
                       text: "Continue",
@@ -135,36 +145,5 @@ class _PasswordResetDialogState extends State<PasswordResetDialog> {
         ),
       ),
     );
-  }
-}
-
-class PasswordResetSuccessScreen extends StatefulWidget {
-  const PasswordResetSuccessScreen({super.key});
-
-  @override
-  State<PasswordResetSuccessScreen> createState() =>
-      _PasswordResetSuccessScreenState();
-}
-
-class _PasswordResetSuccessScreenState
-    extends State<PasswordResetSuccessScreen> {
-  @override
-  void initState() {
-    super.initState();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => const PasswordResetDialog(),
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }

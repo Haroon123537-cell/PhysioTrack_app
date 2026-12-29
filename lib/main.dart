@@ -6,18 +6,33 @@ import 'package:firebase_core/firebase_core.dart';
 //import 'package:physiotrack_app/core/space_testing.dart';
 import 'package:physiotrack_app/core/theme/app_theme.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Data%20Sources/firestore_connection_request_data_source.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Data%20Sources/firestore_notification_data_source.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Data%20Sources/firestore_patient_activity_data_source.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Data%20Sources/firestore_user_data_source.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Repositories/connection_request_repository_impl.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Repositories/notification_repository_impl.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Repositories/patient_activity_repository_impl.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Repositories/physiotherapist_repository_impl.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/create_notification.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/delete_connection_request.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/delete_notification.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_accepted_patients.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_patient_activities.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_patient_by_id.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_patient_details.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_patient_notifications.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_physiotherapist_by_id.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_physiotherapist_patient_activities.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_physiotherapist_requests.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/mark_all_notifications_as_read.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/mark_notification_as_read.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/mark_notification_as_unread.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/remove_patient.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/submit_patient_activities.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/update_connection_request_status.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/connection_request_provider.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/notification_provider.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/patient_activity_provider.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/patient_provider.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/physiotherapist_provider.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Screens/patient_home_screen.dart';
@@ -40,7 +55,6 @@ import 'package:physiotrack_app/features/Multi-role%20Authentication/State%20Man
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/patient_details_screen.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/physio_dashboard_screen.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Data%20Layer/Repositories/profile_repository_impl.dart';
-import 'package:physiotrack_app/features/Profile%20Management/Domain%20Layer/Respositoreis/profile_repository.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Domain%20Layer/Usecase/get_profile_data.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Domain%20Layer/Usecase/update_profile_data.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/patient_profile_screen.dart';
@@ -207,6 +221,44 @@ void main() async {
 
             return PatientProvider(
               getPatientById: GetPatientById(repository: repository),
+            );
+          },
+        ),
+        ChangeNotifierProvider(
+          create: (_) {
+            final dataSource = FirestoreNotificationDataSource();
+
+            final repository = NotificationRepositoryImpl(
+              dataSource: dataSource,
+            );
+
+            return NotificationProvider(
+              createNotification: CreateNotification(repository),
+              getPatientNotifications: GetPatientNotifications(repository),
+              markNotificationAsRead: MarkNotificationAsRead(repository),
+              markAllNotificationsAsRead: MarkAllNotificationsAsRead(
+                repository,
+              ),
+              deleteNotification: DeleteNotification(repository),
+              markNotificationAsUnread: MarkNotificationAsUnread(repository),
+            );
+          },
+        ),
+        ChangeNotifierProvider(
+          create: (_) {
+            final dataSource = FirestorePatientActivityDataSource(
+              firestore: FirebaseFirestore.instance,
+            );
+
+            final repository = PatientActivityRepositoryImpl(
+              dataSource: dataSource,
+            );
+
+            return PatientActivityProvider(
+              submitPatientActivities: SubmitPatientActivities(repository),
+              getPatientActivities: GetPatientActivities(repository),
+              getPhysiotherapistPatientActivities:
+                  GetPhysiotherapistPatientActivities(repository),
             );
           },
         ),

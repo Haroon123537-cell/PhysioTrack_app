@@ -122,6 +122,15 @@ class _AssignNewPlanScreenState extends State<AssignNewPlanScreen> {
       return;
     }
 
+    final unscheduledExercises = selectedExercises
+        .where((item) => item.scheduledDays.isEmpty)
+        .toList();
+
+    if (unscheduledExercises.isNotEmpty) {
+      _showMessage('Please select schedule days for all exercises.');
+      return;
+    }
+
     // Get authenticated physiotherapist ID.
     final physiotherapistId = FirebaseAuth.instance.currentUser?.uid;
 
@@ -141,6 +150,7 @@ class _AssignNewPlanScreenState extends State<AssignNewPlanScreen> {
         reps: item.reps,
         holdDuration: item.holdDuration,
         frequencyPerWeek: item.frequencyPerWeek,
+        scheduledDays: item.scheduledDays,
       );
     }).toList();
 

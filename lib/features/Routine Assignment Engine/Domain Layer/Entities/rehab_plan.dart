@@ -31,6 +31,7 @@ class PlanExercise {
   final int reps;
   final int holdDuration;
   final int frequencyPerWeek;
+  final List<String> scheduledDays;
 
   const PlanExercise({
     required this.exerciseId,
@@ -41,5 +42,6 @@ class PlanExercise {
     required this.reps,
     required this.holdDuration,
     required this.frequencyPerWeek,
+    required this.scheduledDays,
   });
 }

@@ -54,6 +54,7 @@ class _EditPlanExercisesCardState extends State<EditPlanExercisesCard> {
     int? reps,
     int? holdDuration,
     int? frequencyPerWeek,
+    List<String>? scheduledDays,
   }) {
     return PlanExercise(
       exerciseId: exercise.exerciseId,
@@ -64,6 +65,7 @@ class _EditPlanExercisesCardState extends State<EditPlanExercisesCard> {
       reps: reps ?? exercise.reps,
       holdDuration: holdDuration ?? exercise.holdDuration,
       frequencyPerWeek: frequencyPerWeek ?? exercise.frequencyPerWeek,
+      scheduledDays: scheduledDays ?? exercise.scheduledDays,
     );
   }
 
@@ -138,8 +140,8 @@ class _EditPlanExercisesCardState extends State<EditPlanExercisesCard> {
     int sets = 3;
     int reps = 10;
     int holdDuration = 15;
-    int frequency = 3;
 
+    List<String> scheduledDays = [];
     final newExercise = await showDialog<PlanExercise>(
       context: context,
       builder: (dialogContext) {
@@ -216,13 +218,50 @@ class _EditPlanExercisesCardState extends State<EditPlanExercisesCard> {
                         setDialogState(() => holdDuration = value);
                       },
                     ),
-                    _dialogDropdown(
-                      label: 'Frequency (times/week)',
-                      value: frequency,
-                      options: _frequencyOptions,
-                      onChanged: (value) {
-                        setDialogState(() => frequency = value);
-                      },
+                    const SizedBox(height: 12),
+
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: ResponsiveText(
+                        text: 'Schedule Days',
+                        type: AppTextType.label,
+                        customStyle: TextStyle(color: AppColors.textColor),
+                      ),
+                    ),
+
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileVerySmallSpace,
+                      tablet: AppSpacing.tabletVerySmallSpace,
+                      web: AppSpacing.webVerySmallSpace,
+                    ),
+
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children:
+                          [
+                            'Monday',
+                            'Tuesday',
+                            'Wednesday',
+                            'Thursday',
+                            'Friday',
+                            'Saturday',
+                            'Sunday',
+                          ].map((day) {
+                            return FilterChip(
+                              label: Text(day),
+                              selected: scheduledDays.contains(day),
+                              onSelected: (selected) {
+                                setDialogState(() {
+                                  if (selected) {
+                                    scheduledDays.add(day);
+                                  } else {
+                                    scheduledDays.remove(day);
+                                  }
+                                });
+                              },
+                            );
+                          }).toList(),
                     ),
                   ],
                 ),
@@ -238,6 +277,21 @@ class _EditPlanExercisesCardState extends State<EditPlanExercisesCard> {
                         instructionsController.text.trim().isEmpty) {
                       return;
                     }
+                    if (scheduledDays.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          backgroundColor: AppColors.secondaryColor,
+                          content: ResponsiveText(
+                            text: 'Please select at least one schedule day.',
+                            type: AppTextType.body,
+                            customStyle: TextStyle(
+                              color: AppColors.surfaceColor,
+                            ),
+                          ),
+                        ),
+                      );
+                      return;
+                    }
 
                     final exercise = PlanExercise(
                       exerciseId: DateTime.now().microsecondsSinceEpoch
@@ -248,7 +302,8 @@ class _EditPlanExercisesCardState extends State<EditPlanExercisesCard> {
                       sets: sets,
                       reps: reps,
                       holdDuration: holdDuration,
-                      frequencyPerWeek: frequency,
+                      frequencyPerWeek: scheduledDays.length,
+                      scheduledDays: List<String>.from(scheduledDays),
                     );
 
                     Navigator.pop(dialogContext, exercise);
@@ -490,22 +545,61 @@ class _EditPlanExercisesCardState extends State<EditPlanExercisesCard> {
                   }
                 },
               ),
-              const SizedBox(width: 8),
-              _buildExerciseDropdown(
-                label: 'Frequency',
-                value: exercise.frequencyPerWeek,
-                options: _frequencyOptions,
-                icon: Icons.calendar_month_outlined,
-                onChanged: (value) {
-                  if (value != null) {
-                    _updateExercise(
-                      index,
-                      _copyExercise(exercise, frequencyPerWeek: value),
-                    );
-                  }
-                },
-              ),
             ],
+          ),
+          const SizedBox(height: 12),
+
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ResponsiveText(
+              text: 'Schedule Days',
+              type: AppTextType.label,
+            ),
+          ),
+
+          ResponsiveGap(
+            mobile: AppSpacing.mobileVerySmallSpace,
+            tablet: AppSpacing.tabletVerySmallSpace,
+            web: AppSpacing.webVerySmallSpace,
+          ),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children:
+                [
+                  'Monday',
+                  'Tuesday',
+                  'Wednesday',
+                  'Thursday',
+                  'Friday',
+                  'Saturday',
+                  'Sunday',
+                ].map((day) {
+                  return FilterChip(
+                    label: Text(day),
+                    selected: exercise.scheduledDays.contains(day),
+                    onSelected: (selected) {
+                      final updatedDays = List<String>.from(
+                        exercise.scheduledDays,
+                      );
+
+                      if (selected) {
+                        updatedDays.add(day);
+                      } else {
+                        updatedDays.remove(day);
+                      }
+
+                      _updateExercise(
+                        index,
+                        _copyExercise(
+                          exercise,
+                          scheduledDays: updatedDays,
+                          frequencyPerWeek: updatedDays.length,
+                        ),
+                      );
+                    },
+                  );
+                }).toList(),
           ),
         ],
       ),

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/bottom_bar.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
@@ -15,11 +16,14 @@ import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Dat
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Repositories/physiotherapist_repository_impl.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_physios.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/send_connection_request.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Screens/patient_notification_screen.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Widgets/patient_progress_popup.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Widgets/request_physio_popup.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Usecase/get_user_data.dart';
-import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/screens/patient_profile_screen.dart';
-import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/patient_plan_screen.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Domain%20Layer/Entities/rehab_plan.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Providers/rehab_plan_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class PatientHomeScreen extends StatefulWidget {
   const PatientHomeScreen({super.key});
@@ -37,10 +41,22 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
   ];
   late final GetPhysiotherapists _getPhysiotherapists;
   String patientName = 'Patient';
+  RehabPlanProvider? _rehabPlanProvider;
+  final ScrollController _scroll = ScrollController();
   @override
   void initState() {
     super.initState();
     _loadPatientName();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      final patientId = FirebaseAuth.instance.currentUser?.uid;
+
+      if (patientId != null) {
+        _rehabPlanProvider = context.read<RehabPlanProvider>();
+        _rehabPlanProvider!.listenToPatientPlans(patientId);
+      }
+    });
 
     final dataSource = PhysiotherapistDataSource(
       firestore: FirebaseFirestore.instance,
@@ -67,6 +83,134 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
     }
   }
 
+  List<PlanExercise> _getTodaysExercises() {
+    final plans = _rehabPlanProvider?.patientPlans ?? [];
+
+    const weekdays = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
+
+    final today = weekdays[DateTime.now().weekday - 1];
+
+    return plans
+        .where((plan) => plan.status.toLowerCase() == 'active')
+        .expand((plan) => plan.exercises)
+        .where((exercise) => exercise.scheduledDays.contains(today))
+        .toList();
+  }
+
+  Widget _buildTodaysExercises() {
+    return Consumer<RehabPlanProvider>(
+      builder: (context, provider, child) {
+        if (provider.patientPlansLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (provider.patientPlansErrorMessage != null) {
+          return ResponsiveText(
+            text: provider.patientPlansErrorMessage!,
+            type: AppTextType.body,
+          );
+        }
+
+        if (provider.patientPlans.isEmpty) {
+          return ResponsiveText(
+            text: 'No rehabilitation plan assigned yet.',
+            type: AppTextType.body,
+          );
+        }
+
+        final exercises = _getTodaysExercises();
+
+        if (exercises.isEmpty) {
+          return ResponsiveText(
+            text: 'Today is your rest day. Take time to recover!',
+            type: AppTextType.smallBody,
+          );
+        }
+
+        return Column(
+          children: exercises.map((exercise) {
+            return Card(
+              color: AppColors.backgroundColor,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ResponsiveText(
+                      text: exercise.name,
+                      type: AppTextType.cardTitle,
+                    ),
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileVerySmallSpace,
+                      tablet: AppSpacing.tabletVerySmallSpace,
+                      web: AppSpacing.webVerySmallSpace,
+                    ),
+                    ResponsiveText(
+                      text: exercise.instructions,
+                      type: AppTextType.body,
+                    ),
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileVerySmallSpace,
+                      tablet: AppSpacing.tabletVerySmallSpace,
+                      web: AppSpacing.webVerySmallSpace,
+                    ),
+                    ResponsiveText(
+                      text:
+                          '${exercise.sets} Sets  •  '
+                          '${exercise.reps} Reps  •  '
+                          '${exercise.holdDuration} sec Hold',
+                      type: AppTextType.smallBody,
+                    ),
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileVerySmallSpace,
+                      tablet: AppSpacing.tabletVerySmallSpace,
+                      web: AppSpacing.webVerySmallSpace,
+                    ),
+                    if (exercise.videoUrl.isNotEmpty)
+                      TextButton(
+                        onPressed: () async {
+                          final uri = Uri.tryParse(exercise.videoUrl);
+
+                          if (uri != null &&
+                              (uri.scheme == 'https' || uri.scheme == 'http')) {
+                            await launchUrl(
+                              uri,
+                              mode: LaunchMode.externalApplication,
+                            );
+                          }
+                        },
+                        child: ResponsiveText(
+                          text: 'Watch Demonstration Video',
+                          type: AppTextType.body,
+                          customStyle: TextStyle(
+                            color: AppColors.secondaryColor,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final double width = MediaQuery.of(context).size.width;
@@ -84,7 +228,14 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
         title: Image.asset('assets/images/green_wellness_logo.png', height: 50),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => PatientNotificationScreen(),
+                ),
+              );
+            },
             icon: Icon(
               Icons.notifications_none_outlined,
               size: AppDimensions.dashboardIconSize(width),
@@ -95,7 +246,11 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
       ),
       body: SafeArea(
         child: Scrollbar(
+          controller: _scroll,
+          thumbVisibility: false,
           child: SingleChildScrollView(
+            controller: _scroll,
+
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
@@ -195,7 +350,7 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                                   ResponsiveText(
                                     text:
                                         'Get Connected with a Physiotherapist',
-                                    type: AppTextType.sectionHeading,
+                                    type: AppTextType.cardTitle,
                                   ),
 
                                   ResponsiveGap(
@@ -262,6 +417,52 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                     ),
                   ),
                   ResponsiveGap(
+                    mobile: AppSpacing.mobileSmallSpace,
+                    tablet: AppSpacing.tabletSmallSpace,
+                    web: AppSpacing.webSmallSpace,
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Card(
+                      color: AppCardTheme.theme.color,
+                      surfaceTintColor: AppCardTheme.theme.surfaceTintColor,
+                      elevation: AppCardTheme.theme.elevation,
+                      shadowColor: AppCardTheme.theme.shadowColor,
+                      margin: AppCardTheme.theme.margin,
+                      shape: AppCardTheme.theme.shape,
+                      clipBehavior: AppCardTheme.theme.clipBehavior,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: width < 600
+                              ? AppSpacing.mobileMediumSpace
+                              : width < 1024
+                              ? AppSpacing.tabletMediumSpace
+                              : AppSpacing.webMediumSpace,
+                          vertical: width < 600
+                              ? AppSpacing.mobileMediumSpace
+                              : width < 1024
+                              ? AppSpacing.tabletMediumSpace
+                              : AppSpacing.webMediumSpace,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ResponsiveText(
+                              text: "Today's Exercises",
+                              type: AppTextType.cardTitle,
+                            ),
+                            ResponsiveGap(
+                              mobile: AppSpacing.mobileSmallSpace,
+                              tablet: AppSpacing.tabletSmallSpace,
+                              web: AppSpacing.webSmallSpace,
+                            ),
+                            _buildTodaysExercises(),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  ResponsiveGap(
                     mobile: AppSpacing.mobileMediumSpace,
                     tablet: AppSpacing.tabletMediumSpace,
                     web: AppSpacing.webMediumSpace,
@@ -272,7 +473,15 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                       style: AppButtonTheme.primary(
                         horizontalPadding: buttonPadding,
                       ),
-                      onPressed: () {},
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (context) => SendTodayProgressPopup(
+                            plans: _rehabPlanProvider?.patientPlans ?? [],
+                          ),
+                        );
+                      },
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -287,6 +496,11 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                         ],
                       ),
                     ),
+                  ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileVeryLargeSpace,
+                    tablet: AppSpacing.tabletVeryLargeSpace,
+                    web: AppSpacing.webVeryLargeSpace,
                   ),
                 ],
               ),

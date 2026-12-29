@@ -82,6 +82,7 @@ class FirestoreRehabPlanDataSource {
               'reps': exercise.reps,
               'holdDuration': exercise.holdDuration,
               'frequencyPerWeek': exercise.frequencyPerWeek,
+              'scheduledDays': exercise.scheduledDays,
             },
           )
           .toList(),

@@ -11,7 +11,6 @@ import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/core/theme/app_text_style.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/State%20Management/auth_provider.dart';
-import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/physio_dashboard_screen.dart';
 
 //import 'package:physiotrack_app/features/Profile%20Management/Domain%20Layer/Entities/profile_entity.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Domain%20Layer/Entities/physio_profile_entity.dart';
@@ -19,7 +18,6 @@ import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Lay
 import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/Widgets/profile_edit.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Presentation%20Layer/Widgets/signout_confirmation_dialog.dart';
 import 'package:physiotrack_app/features/Profile%20Management/State%20Management/profile_provider.dart';
-import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/plan_screen.dart';
 import 'package:provider/provider.dart';
 
 class PhysioProfileScreen extends StatefulWidget {

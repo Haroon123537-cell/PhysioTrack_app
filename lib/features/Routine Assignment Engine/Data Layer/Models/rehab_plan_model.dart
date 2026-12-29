@@ -96,6 +96,7 @@ class PlanExerciseModel extends PlanExercise {
     required super.reps,
     required super.holdDuration,
     required super.frequencyPerWeek,
+    required super.scheduledDays,
   });
 
   factory PlanExerciseModel.fromMap(Map<String, dynamic> map) {
@@ -108,6 +109,7 @@ class PlanExerciseModel extends PlanExercise {
       reps: (map['reps'] as num).toInt(),
       holdDuration: (map['holdDuration'] as num).toInt(),
       frequencyPerWeek: (map['frequencyPerWeek'] as num).toInt(),
+      scheduledDays: List<String>.from(map['scheduledDays'] ?? []),
     );
   }
 
@@ -121,6 +123,7 @@ class PlanExerciseModel extends PlanExercise {
       reps: exercise.reps,
       holdDuration: exercise.holdDuration,
       frequencyPerWeek: exercise.frequencyPerWeek,
+      scheduledDays: exercise.scheduledDays,
     );
   }
 
@@ -134,6 +137,7 @@ class PlanExerciseModel extends PlanExercise {
       'reps': reps,
       'holdDuration': holdDuration,
       'frequencyPerWeek': frequencyPerWeek,
+      'scheduledDays': scheduledDays,
     };
   }
 }

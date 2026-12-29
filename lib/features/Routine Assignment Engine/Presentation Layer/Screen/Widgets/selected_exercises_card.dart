@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
+import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/core/theme/app_text_style.dart';
@@ -13,13 +14,15 @@ class SelectedExerciseItem {
   final int reps;
   final int holdDuration;
   final int frequencyPerWeek;
+  final List<String> scheduledDays;
 
-  const SelectedExerciseItem({
+  SelectedExerciseItem({
     required this.exercise,
     this.sets = 3,
     this.reps = 10,
     this.holdDuration = 15,
     this.frequencyPerWeek = 3,
+    this.scheduledDays = const [],
   });
 
   SelectedExerciseItem copyWith({
@@ -27,6 +30,7 @@ class SelectedExerciseItem {
     int? reps,
     int? holdDuration,
     int? frequencyPerWeek,
+    List<String>? scheduledDays,
   }) {
     return SelectedExerciseItem(
       exercise: exercise,
@@ -34,6 +38,7 @@ class SelectedExerciseItem {
       reps: reps ?? this.reps,
       holdDuration: holdDuration ?? this.holdDuration,
       frequencyPerWeek: frequencyPerWeek ?? this.frequencyPerWeek,
+      scheduledDays: scheduledDays ?? this.scheduledDays,
     );
   }
 }
@@ -90,7 +95,7 @@ class SelectedExercisesCard extends StatelessWidget {
               padding: EdgeInsets.symmetric(vertical: 20),
               child: Center(
                 child: ResponsiveText(
-                  text: 'No exercises added yet. /n Select exercises from the Exercise Library.',
+                  text: 'No exercises added yet.\nSelect exercises from the Exercise Library.',
                   type: AppTextType.body,
                   textAlign: TextAlign.center,
                   //style: TextStyle(color: AppColors.textColor),
@@ -382,6 +387,69 @@ class _SelectedExerciseTile extends StatelessWidget {
                 ],
               );
             },
+          ),
+          ResponsiveGap(
+            mobile: AppSpacing.mobileMediumSpace,
+            tablet: AppSpacing.tabletMediumSpace,
+            web: AppSpacing.webMediumSpace,
+          ),
+          ResponsiveText(
+            text: 'Schedule Days',
+            type: AppTextType.label,
+            customStyle: const TextStyle(color: AppColors.textColor),
+          ),
+
+          ResponsiveGap(
+            mobile: AppSpacing.mobileSmallSpace,
+            tablet: AppSpacing.tabletSmallSpace,
+            web: AppSpacing.webSmallSpace,
+          ),
+
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children:
+                [
+                  'Monday',
+                  'Tuesday',
+                  'Wednesday',
+                  'Thursday',
+                  'Friday',
+                  'Saturday',
+                  'Sunday',
+                ].map((day) {
+                  final isSelected = item.scheduledDays.contains(day);
+
+                  return FilterChip(
+                    label: Text(day),
+                    selected: isSelected,
+                    selectedColor: AppColors.primaryColor.withValues(
+                      alpha: 0.15,
+                    ),
+                    checkmarkColor: AppColors.primaryColor,
+                    labelStyle: TextStyle(
+                      color: isSelected
+                          ? AppColors.primaryColor
+                          : AppColors.textColor,
+                    ),
+                    onSelected: (selected) {
+                      final updatedDays = List<String>.from(item.scheduledDays);
+
+                      if (selected) {
+                        updatedDays.add(day);
+                      } else {
+                        updatedDays.remove(day);
+                      }
+
+                      onUpdate(
+                        item.copyWith(
+                          scheduledDays: updatedDays,
+                          frequencyPerWeek: updatedDays.length,
+                        ),
+                      );
+                    },
+                  );
+                }).toList(),
           ),
         ],
       ),
