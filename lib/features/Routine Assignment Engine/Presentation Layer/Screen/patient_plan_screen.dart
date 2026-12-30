@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/bottom_bar.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
+import 'package:physiotrack_app/core/Routing/auth_routes.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/physiotherapist_provider.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Screens/patient_home_screen.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Screens/patient_notification_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Providers/rehab_plan_provider.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/Widgets/patient_plan_exercise_card.dart';
 import 'package:provider/provider.dart';
@@ -323,7 +325,12 @@ class _PatientPlanScreenState extends State<PatientPlanScreen> {
         title: Image.asset('assets/images/green_wellness_logo.png', height: 50),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () {
+              AppRoutes.toNotifications(
+                context,
+                builder: (context) => const PatientNotificationScreen(),
+              );
+            },
             icon: Icon(
               Icons.notifications_none_outlined,
               size: AppDimensions.dashboardIconSize(width),
@@ -456,11 +463,9 @@ class _PatientPlanScreenState extends State<PatientPlanScreen> {
                       TextButton(
                         style: TextButton.styleFrom(),
                         onPressed: () {
-                          Navigator.pushReplacement(
+                          AppRoutes.toHome(
                             context,
-                            MaterialPageRoute(
-                              builder: (context) => PatientHomeScreen(),
-                            ),
+                            builder: (context) => const PatientHomeScreen(),
                           );
                         },
                         child: ResponsiveText(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/bottom_bar.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
+import 'package:physiotrack_app/core/Routing/auth_routes.dart';
 import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
 import 'package:physiotrack_app/core/theme/app_card_theme.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
@@ -14,8 +15,11 @@ import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Dat
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Data%20Sources/firestore_user_data_source.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Repositories/connection_request_repository_impl.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Data%20Layer/Repositories/physiotherapist_repository_impl.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Entities/patient_activity_entity.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/get_physios.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/send_connection_request.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/notification_provider.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/patient_activity_provider.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Screens/patient_notification_screen.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Widgets/patient_progress_popup.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Widgets/request_physio_popup.dart';
@@ -43,6 +47,8 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
   String patientName = 'Patient';
   RehabPlanProvider? _rehabPlanProvider;
   final ScrollController _scroll = ScrollController();
+  PatientActivityProvider? _patientActivityProvider;
+
   @override
   void initState() {
     super.initState();
@@ -51,6 +57,10 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
       if (!mounted) return;
 
       final patientId = FirebaseAuth.instance.currentUser?.uid;
+
+      _patientActivityProvider = context.read<PatientActivityProvider>();
+
+      _patientActivityProvider!.listenToPatientActivities(patientId!);
 
       if (patientId != null) {
         _rehabPlanProvider = context.read<RehabPlanProvider>();
@@ -67,6 +77,46 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
     );
 
     _getPhysiotherapists = GetPhysiotherapists(repository);
+  }
+
+  Map<String, int> _calculateTodayProgress(
+    List<PatientActivityEntity> activities,
+  ) {
+    final todaysExercises = _getTodaysExercises();
+
+    final totalExercises = todaysExercises.length;
+
+    if (totalExercises == 0) {
+      return {'completed': 0, 'total': 0, 'percentage': 0};
+    }
+
+    final now = DateTime.now();
+
+    final todayActivities = activities.where((activity) {
+      return activity.isCompleted &&
+          activity.completedAt.year == now.year &&
+          activity.completedAt.month == now.month &&
+          activity.completedAt.day == now.day;
+    });
+
+    final todaysExerciseIds = todaysExercises
+        .map((exercise) => exercise.exerciseId)
+        .toSet();
+
+    final completedExerciseIds = todayActivities
+        .where((activity) => todaysExerciseIds.contains(activity.exerciseId))
+        .map((activity) => activity.exerciseId)
+        .toSet();
+
+    final completedExercises = completedExerciseIds.length;
+
+    final percentage = (completedExercises / totalExercises * 100).round();
+
+    return {
+      'completed': completedExercises,
+      'total': totalExercises,
+      'percentage': percentage,
+    };
   }
 
   Future<void> _loadPatientName() async {
@@ -106,6 +156,8 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
   }
 
   Widget _buildTodaysExercises() {
+    final double width = MediaQuery.of(context).size.width;
+
     return Consumer<RehabPlanProvider>(
       builder: (context, provider, child) {
         if (provider.patientPlansLoading) {
@@ -137,69 +189,252 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
 
         return Column(
           children: exercises.map((exercise) {
-            return Card(
-              color: AppColors.backgroundColor,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ResponsiveText(
-                      text: exercise.name,
-                      type: AppTextType.cardTitle,
-                    ),
-                    ResponsiveGap(
-                      mobile: AppSpacing.mobileVerySmallSpace,
-                      tablet: AppSpacing.tabletVerySmallSpace,
-                      web: AppSpacing.webVerySmallSpace,
-                    ),
-                    ResponsiveText(
-                      text: exercise.instructions,
-                      type: AppTextType.body,
-                    ),
-                    ResponsiveGap(
-                      mobile: AppSpacing.mobileVerySmallSpace,
-                      tablet: AppSpacing.tabletVerySmallSpace,
-                      web: AppSpacing.webVerySmallSpace,
-                    ),
-                    ResponsiveText(
-                      text:
-                          '${exercise.sets} Sets  •  '
-                          '${exercise.reps} Reps  •  '
-                          '${exercise.holdDuration} sec Hold',
-                      type: AppTextType.smallBody,
-                    ),
-                    ResponsiveGap(
-                      mobile: AppSpacing.mobileVerySmallSpace,
-                      tablet: AppSpacing.tabletVerySmallSpace,
-                      web: AppSpacing.webVerySmallSpace,
-                    ),
-                    if (exercise.videoUrl.isNotEmpty)
-                      TextButton(
-                        onPressed: () async {
-                          final uri = Uri.tryParse(exercise.videoUrl);
-
-                          if (uri != null &&
-                              (uri.scheme == 'https' || uri.scheme == 'http')) {
-                            await launchUrl(
-                              uri,
-                              mode: LaunchMode.externalApplication,
-                            );
-                          }
-                        },
-                        child: ResponsiveText(
-                          text: 'Watch Demonstration Video',
-                          type: AppTextType.body,
-                          customStyle: TextStyle(
-                            color: AppColors.secondaryColor,
+            return SizedBox(
+              width: double.infinity,
+              child: Card(
+                color: AppColors.backgroundColor,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Exercise title and completion indicator
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ResponsiveText(
+                              text: exercise.name,
+                              type: AppTextType.cardTitle,
+                            ),
                           ),
-                        ),
+
+                          // Completion indicator
+                        ],
                       ),
-                  ],
+
+                      // Exercise instructions
+                      ResponsiveText(
+                        text: exercise.instructions,
+                        type: AppTextType.smallBody,
+                      ),
+
+                      ResponsiveGap(
+                        mobile: AppSpacing.mobileSmallSpace,
+                        tablet: AppSpacing.tabletSmallSpace,
+                        web: AppSpacing.webSmallSpace,
+                      ),
+
+                      // Exercise targets and video link
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: width < 600
+                            ? AppSpacing.mobileMediumSpace
+                            : width < 1024
+                            ? AppSpacing.tabletMediumSpace
+                            : AppSpacing.webMediumSpace,
+
+                        runSpacing: width < 600
+                            ? AppSpacing.mobileSmallSpace
+                            : width < 1024
+                            ? AppSpacing.tabletSmallSpace
+                            : AppSpacing.webSmallSpace,
+                        children: [
+                          // Sets
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.layers_outlined,
+                                color: AppColors.secondaryColor,
+                                size: AppDimensions.inputIconSize(width),
+                              ),
+                              ResponsiveGap(
+                                mobile: AppSpacing.mobileVerySmallSpace,
+                                tablet: AppSpacing.tabletVerySmallSpace,
+                                web: AppSpacing.webVerySmallSpace,
+                                axis: Axis.horizontal,
+                              ),
+                              ResponsiveText(
+                                text: '${exercise.sets} Sets',
+                                type: AppTextType.smallBody,
+                              ),
+                            ],
+                          ),
+
+                          // Repetitions
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.autorenew,
+                                color: AppColors.secondaryColor,
+                                size: AppDimensions.inputIconSize(width),
+                              ),
+                              ResponsiveGap(
+                                mobile: AppSpacing.mobileVerySmallSpace,
+                                tablet: AppSpacing.tabletVerySmallSpace,
+                                web: AppSpacing.webVerySmallSpace,
+                                axis: Axis.horizontal,
+                              ),
+                              ResponsiveText(
+                                text: '${exercise.reps} Reps',
+                                type: AppTextType.smallBody,
+                              ),
+                            ],
+                          ),
+
+                          // Hold duration
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.timer_outlined,
+                                color: AppColors.secondaryColor,
+                                size: AppDimensions.inputIconSize(width),
+                              ),
+                              ResponsiveGap(
+                                mobile: AppSpacing.mobileVerySmallSpace,
+                                tablet: AppSpacing.tabletVerySmallSpace,
+                                web: AppSpacing.webVerySmallSpace,
+                                axis: Axis.horizontal,
+                              ),
+                              ResponsiveText(
+                                text: '${exercise.holdDuration} sec',
+                                type: AppTextType.smallBody,
+                              ),
+                            ],
+                          ),
+
+                          // Video demonstration
+                          if (exercise.videoUrl.isNotEmpty)
+                            InkWell(
+                              onTap: () async {
+                                final uri = Uri.tryParse(exercise.videoUrl);
+
+                                if (uri != null &&
+                                    (uri.scheme == 'https' ||
+                                        uri.scheme == 'http')) {
+                                  await launchUrl(
+                                    uri,
+                                    mode: LaunchMode.externalApplication,
+                                  );
+                                }
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.play_circle_outline,
+                                    color: AppColors.secondaryColor,
+                                    size: AppDimensions.buttonIconSize(width),
+                                  ),
+                                  ResponsiveGap(
+                                    mobile: AppSpacing.mobileVerySmallSpace,
+                                    tablet: AppSpacing.tabletVerySmallSpace,
+                                    web: AppSpacing.webVerySmallSpace,
+                                    axis: Axis.horizontal,
+                                  ),
+                                  ResponsiveText(
+                                    text: 'Watch Video',
+                                    type: AppTextType.body,
+                                    customStyle: const TextStyle(
+                                      color: AppColors.secondaryColor,
+                                      //fontWeight: FontWeight.w600,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                  ),
+                                  ResponsiveGap(
+                                    mobile: AppSpacing.mobileVerySmallSpace,
+                                    tablet: AppSpacing.tabletVerySmallSpace,
+                                    web: AppSpacing.webVerySmallSpace,
+                                    axis: Axis.horizontal,
+                                  ),
+                                  Icon(
+                                    Icons.open_in_new,
+                                    color: AppColors.secondaryColor,
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
           }).toList(),
+        );
+      },
+    );
+  }
+
+  Widget _buildTodaysProgress() {
+    return Consumer2<RehabPlanProvider, PatientActivityProvider>(
+      builder: (context, rehabProvider, activityProvider, child) {
+        final progress = _calculateTodayProgress(
+          activityProvider.patientActivities,
+        );
+
+        final totalExercises = progress['total'] ?? 0;
+        final percentage = progress['percentage'] ?? 0;
+
+        // Don't show progress card on rest days.
+        if (totalExercises == 0) {
+          return const SizedBox.shrink();
+        }
+
+        return Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Progress heading
+                ResponsiveText(
+                  text: "Today's Progress",
+                  type: AppTextType.cardTitle,
+                ),
+
+                ResponsiveGap(
+                  mobile: AppSpacing.mobileMediumSpace,
+                  tablet: AppSpacing.tabletMediumSpace,
+                  web: AppSpacing.webMediumSpace,
+                ),
+                // Progress bar and percentage
+                Row(
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: LinearProgressIndicator(
+                          value: percentage / 100,
+                          minHeight: 10,
+                          backgroundColor: AppColors.borderColor,
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            AppColors.primaryColor,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 14),
+
+                    ResponsiveText(
+                      text: '$percentage%',
+                      type: AppTextType.body,
+                      customStyle: const TextStyle(
+                        color: AppColors.secondaryColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         );
       },
     );
@@ -229,11 +464,9 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
         actions: [
           IconButton(
             onPressed: () {
-              Navigator.push(
+              AppRoutes.toNotifications(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => PatientNotificationScreen(),
-                ),
+                builder: (context) => const PatientNotificationScreen(),
               );
             },
             icon: Icon(
@@ -388,6 +621,9 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                                             FirestoreConnectionRequestDataSource(),
                                       ),
                                     ),
+                                    createNotification: context
+                                        .read<NotificationProvider>()
+                                        .createNotificationUseCase,
                                   ),
                                 );
                               },
@@ -416,6 +652,12 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                       ),
                     ),
                   ),
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileSmallSpace,
+                    tablet: AppSpacing.tabletSmallSpace,
+                    web: AppSpacing.webSmallSpace,
+                  ),
+                  _buildTodaysProgress(),
                   ResponsiveGap(
                     mobile: AppSpacing.mobileSmallSpace,
                     tablet: AppSpacing.tabletSmallSpace,

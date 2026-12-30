@@ -126,6 +126,12 @@ class _PatientNotificationScreenState extends State<PatientNotificationScreen> {
         leadingColor = const Color(0xFF087DA8);
         leadingBackground = const Color(0xFFE2F2FA);
         break;
+
+      case NotificationType.requestDeclined:
+        leadingIcon = Icons.cancel_outlined;
+        leadingColor = const Color(0xFFDC2626);
+        leadingBackground = const Color(0xFFFEE2E2);
+        break;
     }
 
     return Card(

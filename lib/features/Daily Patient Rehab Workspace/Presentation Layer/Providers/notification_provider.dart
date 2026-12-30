@@ -12,6 +12,7 @@ import '../../Domain Layer/Usecase/delete_notification.dart';
 
 class NotificationProvider extends ChangeNotifier {
   final CreateNotification _createNotification;
+  CreateNotification get createNotificationUseCase => _createNotification;
   final GetPatientNotifications _getPatientNotifications;
   final MarkNotificationAsRead _markNotificationAsRead;
   final MarkAllNotificationsAsRead _markAllNotificationsAsRead;
@@ -19,18 +20,13 @@ class NotificationProvider extends ChangeNotifier {
   final MarkNotificationAsUnread _markNotificationAsUnread;
 
   NotificationProvider({
-    required CreateNotification createNotification,
+    required this._createNotification,
     required GetPatientNotifications getPatientNotifications,
-    required MarkNotificationAsRead markNotificationAsRead,
-    required MarkAllNotificationsAsRead markAllNotificationsAsRead,
-    required DeleteNotification deleteNotification,
-    required MarkNotificationAsUnread markNotificationAsUnread,
-  }) : _createNotification = createNotification,
-       _getPatientNotifications = getPatientNotifications,
-       _markNotificationAsRead = markNotificationAsRead,
-       _markAllNotificationsAsRead = markAllNotificationsAsRead,
-       _markNotificationAsUnread = markNotificationAsUnread,
-       _deleteNotification = deleteNotification;
+    required this._markNotificationAsRead,
+    required this._markAllNotificationsAsRead,
+    required this._deleteNotification,
+    required this._markNotificationAsUnread,
+  }) : _getPatientNotifications = getPatientNotifications;
 
   List<NotificationEntity> notifications = [];
 
@@ -49,6 +45,7 @@ class NotificationProvider extends ChangeNotifier {
 
     isLoading = true;
     errorMessage = null;
+    notifications = [];
     notifyListeners();
 
     _subscription = _getPatientNotifications(patientId).listen(

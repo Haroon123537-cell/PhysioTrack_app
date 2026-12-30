@@ -3,6 +3,7 @@ enum NotificationType {
   connectionRequestSent,
   requestAccepted,
   progressSubmitted,
+  requestDeclined,
 }
 
 class NotificationEntity {

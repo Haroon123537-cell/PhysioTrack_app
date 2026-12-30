@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Entities/notification_entity.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/create_notification.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/delete_connection_request.dart';
 
 import '../../Domain Layer/Usecase/remove_patient.dart';
@@ -24,6 +26,7 @@ class ConnectionRequestProvider extends ChangeNotifier {
 
   bool acceptedPatientsLoading = true;
   String? acceptedPatientsErrorMessage;
+  final CreateNotification createNotification;
 
   StreamSubscription<List<ConnectionRequest>>? _acceptedPatientsSubscription;
 
@@ -34,6 +37,7 @@ class ConnectionRequestProvider extends ChangeNotifier {
     required this.updateConnectionRequestStatus,
     required this.getAcceptedPatients,
     required this.removePatient,
+    required this.createNotification,
   });
 
   List<ConnectionRequest> requests = [];
@@ -77,10 +81,32 @@ class ConnectionRequestProvider extends ChangeNotifier {
       throw Exception('Invalid request status.');
     }
 
+    final request = requests.firstWhere((request) => request.id == requestId);
+
+    // First update the connection request.
     await updateConnectionRequestStatus(
       requestId: requestId,
       physiotherapistId: physiotherapistId,
       status: status,
+    );
+
+    // Then notify the patient.
+    await createNotification(
+      NotificationEntity(
+        id: '',
+        userId: request.patientId,
+        title: status == 'accepted'
+            ? 'Connection Request Accepted'
+            : 'Connection Request Declined',
+        message: status == 'accepted'
+            ? 'Your physiotherapist has accepted your connection request.'
+            : 'Your physiotherapist has declined your connection request.',
+        type: status == 'accepted'
+            ? NotificationType.requestAccepted
+            : NotificationType.requestDeclined,
+        createdAt: DateTime.now(),
+        relatedId: request.id,
+      ),
     );
   }
 

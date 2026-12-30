@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:path/path.dart';
 //import 'package:physiotrack_app/button_test_screen.dart';
 //import 'package:physiotrack_app/card_style_testing.dart';
 //import 'package:physiotrack_app/core/space_testing.dart';
@@ -115,6 +116,7 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
+        Provider<GetCurrentUser>.value(value: getCurrentUser),
         ChangeNotifierProvider<AuthProvider>(
           create: (context) => AuthProvider(
             registerUser: registerUser,
@@ -157,6 +159,11 @@ void main() async {
               ),
               getAcceptedPatients: GetAcceptedPatients(repository: repository),
               removePatient: RemovePatient(repository),
+              createNotification: CreateNotification(
+                NotificationRepositoryImpl(
+                  dataSource: FirestoreNotificationDataSource(),
+                ),
+              ),
             );
           },
         ),

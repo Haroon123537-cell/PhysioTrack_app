@@ -5,7 +5,7 @@ class ResponsiveGap extends StatelessWidget {
   final double tablet;
   final double web;
 
-  // Vertical or horizontal spacing
+  // New property: vertical by default
   final Axis axis;
 
   const ResponsiveGap({
@@ -18,7 +18,6 @@ class ResponsiveGap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Get the complete application window width
     final width = MediaQuery.sizeOf(context).width;
 
     late double gap;
@@ -31,7 +30,6 @@ class ResponsiveGap extends StatelessWidget {
       gap = web;
     }
 
-    // Return vertical or horizontal gap
     return axis == Axis.vertical ? SizedBox(height: gap) : SizedBox(width: gap);
   }
 }

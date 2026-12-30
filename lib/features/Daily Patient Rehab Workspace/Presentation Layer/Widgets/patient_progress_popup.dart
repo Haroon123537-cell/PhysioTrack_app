@@ -262,6 +262,10 @@ class _SendTodayProgressPopupState extends State<SendTodayProgressPopup> {
   }
 
   Future<void> _submitProgress() async {
+    // Prevent multiple taps while submission is running.
+    if (_isSubmitting) return;
+
+    // Get selected completed exercises.
     final selected = _todaysExercises.where((item) {
       final key = '${item.key.id}_${item.value.exerciseId}';
       return _completed[key] == true;
@@ -285,6 +289,35 @@ class _SendTodayProgressPopupState extends State<SendTodayProgressPopup> {
 
     if (patientId == null) return;
 
+    // CHECK BEFORE SAVING ANYTHING.
+    final activityProvider = context.read<PatientActivityProvider>();
+    final now = DateTime.now();
+
+    final alreadySubmittedToday = activityProvider.patientActivities.any((
+      activity,
+    ) {
+      return activity.patientId == patientId &&
+          activity.isCompleted &&
+          activity.completedAt.year == now.year &&
+          activity.completedAt.month == now.month &&
+          activity.completedAt.day == now.day;
+    });
+
+    if (alreadySubmittedToday) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.secondaryColor,
+          content: ResponsiveText(
+            text: 'You have already submitted your progress for today.',
+            type: AppTextType.body,
+            customStyle: TextStyle(color: AppColors.surfaceColor),
+          ),
+        ),
+      );
+      return;
+    }
+
+    // Prepare activities only after passing the duplicate check.
     final activities = selected.map((item) {
       final plan = item.key;
       final exercise = item.value;
@@ -308,9 +341,7 @@ class _SendTodayProgressPopupState extends State<SendTodayProgressPopup> {
       _isSubmitting = true;
     });
 
-    final success = await context
-        .read<PatientActivityProvider>()
-        .submitActivities(activities);
+    final success = await activityProvider.submitActivities(activities);
 
     if (!mounted) return;
 
@@ -332,7 +363,7 @@ class _SendTodayProgressPopupState extends State<SendTodayProgressPopup> {
         ),
       );
     } else {
-      final error = context.read<PatientActivityProvider>().errorMessage;
+      final error = activityProvider.errorMessage;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -428,7 +459,7 @@ class _SendTodayProgressPopupState extends State<SendTodayProgressPopup> {
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: _todaysExercises.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       final item = _todaysExercises[index];
 

@@ -14,14 +14,10 @@ class PatientActivityProvider extends ChangeNotifier {
   _getPhysiotherapistPatientActivities;
 
   PatientActivityProvider({
-    required SubmitPatientActivities submitPatientActivities,
+    required this._submitPatientActivities,
     required GetPatientActivities getPatientActivities,
-    required GetPhysiotherapistPatientActivities
-    getPhysiotherapistPatientActivities,
-  }) : _submitPatientActivities = submitPatientActivities,
-       _getPatientActivities = getPatientActivities,
-       _getPhysiotherapistPatientActivities =
-           getPhysiotherapistPatientActivities;
+    required this._getPhysiotherapistPatientActivities,
+  }) : _getPatientActivities = getPatientActivities;
 
   List<PatientActivityEntity> patientActivities = [];
 

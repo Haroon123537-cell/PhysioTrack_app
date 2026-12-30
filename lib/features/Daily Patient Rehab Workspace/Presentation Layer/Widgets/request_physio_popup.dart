@@ -8,6 +8,8 @@ import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Entities/connection_request.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Entities/notification_entity.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/create_notification.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Usecase/send_connection_request.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Widgets/condition_popup.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Domain%20Layer/Entities/user.dart';
@@ -21,11 +23,13 @@ import 'package:http/http.dart' as http;
 class RequestPhysiotherapistPopup extends StatefulWidget {
   final GetPhysiotherapists getPhysiotherapists;
   final SendConnectionRequest sendConnectionRequest;
+  final CreateNotification createNotification;
 
   const RequestPhysiotherapistPopup({
     super.key,
     required this.getPhysiotherapists,
     required this.sendConnectionRequest,
+    required this.createNotification,
   });
 
   @override
@@ -145,6 +149,7 @@ class _RequestPhysiotherapistPopupState
                           return _PhysiotherapistCard(
                             physiotherapist: physiotherapists[index],
                             sendConnectionRequest: widget.sendConnectionRequest,
+                            createNotification: widget.createNotification,
                           );
                         },
                       );
@@ -163,10 +168,12 @@ class _RequestPhysiotherapistPopupState
 class _PhysiotherapistCard extends StatelessWidget {
   final AppUser physiotherapist;
   final SendConnectionRequest sendConnectionRequest;
+  final CreateNotification createNotification;
 
   const _PhysiotherapistCard({
     required this.physiotherapist,
     required this.sendConnectionRequest,
+    required this.createNotification,
   });
 
   @override
@@ -287,6 +294,23 @@ class _PhysiotherapistCard extends StatelessWidget {
                         final requestId = await sendConnectionRequest(request);
 
                         debugPrint('Request saved successfully: $requestId');
+
+                        // Create in-app notification for the patient.
+                        await createNotification(
+                          NotificationEntity(
+                            id: '',
+                            userId: patientId,
+                            title: 'Connection Request Sent',
+                            message: 'Your connection request has been successfully sent to the physiotherapist.',
+                            type: NotificationType.connectionRequestSent,
+                            createdAt: DateTime.now(),
+                            relatedId: requestId,
+                          ),
+                        );
+
+                        debugPrint(
+                          'Patient notification created successfully!',
+                        );
 
                         // Get Firebase authentication token
                         final user = FirebaseAuth.instance.currentUser!;

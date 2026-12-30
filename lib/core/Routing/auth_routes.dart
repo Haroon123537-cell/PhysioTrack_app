@@ -36,6 +36,20 @@ class AppRoutes {
     await _navigateWithLoading(context, builder: builder);
   }
 
+  static Future<void> toNotifications(
+    BuildContext context, {
+    required WidgetBuilder builder,
+  }) async {
+    await _navigateWithLoading(context, builder: builder);
+  }
+
+  static Future<void> toHome(
+    BuildContext context, {
+    required WidgetBuilder builder,
+  }) async {
+    await _navigateWithLoading(context, builder: builder);
+  }
+
   // ==========================================
   // 3. REGISTRATION / FORGOT PASSWORD TO LOGIN
   // ==========================================
