@@ -1,21 +1,32 @@
 //import 'package:fl_chart/fl_chart.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
+import 'package:physiotrack_app/core/Routing/auth_routes.dart';
 import 'package:physiotrack_app/core/theme/app%20button_theme.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/connection_request_provider.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/patient_activity_provider.dart';
+import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/PatientProgressSummary.dart';
 //import 'package:physiotrack_app/core/theme/app_text_style.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/dashboard_summary_card.dart';
+import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/exercise_progress_summary.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/pain_progression_chart.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/patient_recent_activity.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/plan_details_popup.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/recent_activity_card.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Providers/rehab_plan_provider.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/assign_new_plan_screen.dart';
+import 'package:provider/provider.dart';
 
 class PatientDetailsScreen extends StatefulWidget {
-  const PatientDetailsScreen({super.key});
+  final String patientId;
 
+  const PatientDetailsScreen({super.key, required this.patientId});
   @override
   State<PatientDetailsScreen> createState() => _PatientDetailsScreenState();
 }
@@ -23,9 +34,45 @@ class PatientDetailsScreen extends StatefulWidget {
 class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
   final ScrollController _scrollController = ScrollController();
 
+  late Future<Map<String, dynamic>?> _patientDetailsFuture;
+
+  int calculateAge(DateTime dateOfBirth) {
+    final today = DateTime.now();
+
+    int age = today.year - dateOfBirth.year;
+
+    if (today.month < dateOfBirth.month ||
+        (today.month == dateOfBirth.month && today.day < dateOfBirth.day)) {
+      age--;
+    }
+
+    return age;
+  }
+
   @override
   void initState() {
     super.initState();
+
+    _patientDetailsFuture = context
+        .read<ConnectionRequestProvider>()
+        .fetchPatientDetails(widget.patientId);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      final physiotherapistId = FirebaseAuth.instance.currentUser?.uid;
+
+      if (physiotherapistId != null) {
+        context.read<RehabPlanProvider>().listenToPatientPlans(
+          patientId: widget.patientId,
+          physiotherapistId: physiotherapistId,
+        );
+      }
+
+      context.read<PatientActivityProvider>().listenToPatientActivities(
+        widget.patientId,
+      );
+    });
   }
 
   @override
@@ -67,8 +114,11 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
       ),
 
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Scrollbar(
+        child: Scrollbar(
+          controller: _scrollController,
+          thumbVisibility: false,
+          child: SingleChildScrollView(
+            controller: _scrollController,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
@@ -79,150 +129,184 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                     tablet: AppSpacing.tabletMediumSpace,
                     web: AppSpacing.webMediumSpace,
                   ),
-                  Card(
-                    color: AppColors.surfaceColor,
-                    child: Padding(
-                      padding: EdgeInsets.all(AppSpacing.mobileSmallSpace),
-                      child: Row(
-                        children: [
-                          // Patient Avatar
-                          CircleAvatar(
-                            radius: 40,
-                            backgroundColor: AppColors.backgroundColor,
-                            child: Icon(
-                              Icons.person,
-                              size: 45,
-                              color: AppColors.primaryColor,
-                            ),
-                          ),
+                  FutureBuilder<Map<String, dynamic>?>(
+                    future: _patientDetailsFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
 
-                          SizedBox(width: horizontalPadding),
+                      if (snapshot.hasError || snapshot.data == null) {
+                        return const Center(
+                          child: Text('Unable to load patient details'),
+                        );
+                      }
 
-                          // Patient Information
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                ResponsiveText(
-                                  text: 'Ayesha Khan',
-                                  type: AppTextType.sectionHeading,
+                      final patient = snapshot.data!;
+
+                      final dateOfBirth = patient['dateofbirth'];
+                      final age = dateOfBirth is Timestamp
+                          ? calculateAge(dateOfBirth.toDate())
+                          : null;
+
+                      return Card(
+                        color: AppColors.surfaceColor,
+                        child: Padding(
+                          padding: EdgeInsets.all(AppSpacing.mobileSmallSpace),
+                          child: Row(
+                            children: [
+                              // Patient Avatar
+                              CircleAvatar(
+                                radius: 40,
+                                backgroundColor: AppColors.backgroundColor,
+                                child: Icon(
+                                  Icons.person,
+                                  size: 45,
+                                  color: AppColors.primaryColor,
                                 ),
+                              ),
 
-                                ResponsiveGap(
-                                  mobile: AppSpacing.mobileVerySmallSpace,
-                                  tablet: AppSpacing.tabletVerySmallSpace,
-                                  web: AppSpacing.webVerySmallSpace,
-                                ),
+                              SizedBox(width: horizontalPadding),
 
-                                Row(
+                              // Patient Information
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Icon(
-                                      Icons.phone,
-                                      color: AppColors.secondaryColor,
-                                      size: 18,
+                                    ResponsiveText(
+                                      text:
+                                          patient['fullName'] ??
+                                          'Unknown Patient',
+                                      type: AppTextType.sectionHeading,
                                     ),
-                                    const SizedBox(width: 6),
-                                    Expanded(
-                                      child: ResponsiveText(
-                                        text: '+92 300 1234567',
-                                        type: AppTextType.body,
-                                      ),
+
+                                    ResponsiveGap(
+                                      mobile: AppSpacing.mobileVerySmallSpace,
+                                      tablet: AppSpacing.tabletVerySmallSpace,
+                                      web: AppSpacing.webVerySmallSpace,
+                                    ),
+
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.phone,
+                                          color: AppColors.secondaryColor,
+                                          size: AppDimensions.inputIconSize(
+                                            width,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: ResponsiveText(
+                                            text:
+                                                patient['phoneNumber'] ??
+                                                'Not available',
+                                            type: AppTextType.smallBody,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
+                                    ResponsiveGap(
+                                      mobile: AppSpacing.mobileVerySmallSpace,
+                                      tablet: AppSpacing.tabletVerySmallSpace,
+                                      web: AppSpacing.webVerySmallSpace,
+                                    ),
+
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.email_outlined,
+                                          color: AppColors.secondaryColor,
+                                          size: AppDimensions.inputIconSize(
+                                            width,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: ResponsiveText(
+                                            text:
+                                                patient['email'] ??
+                                                'Not available',
+                                            type: AppTextType.smallBody,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
+                              ),
 
-                                ResponsiveGap(
-                                  mobile: AppSpacing.mobileVerySmallSpace,
-                                  tablet: AppSpacing.tabletVerySmallSpace,
-                                  web: AppSpacing.webVerySmallSpace,
-                                ),
+                              // Divider and additional details
+                              Container(
+                                height: 85,
+                                width: 1,
+                                color: AppColors.borderColor,
+                              ),
 
-                                Row(
+                              SizedBox(width: horizontalPadding),
+
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Icon(
-                                      Icons.email_outlined,
-                                      color: AppColors.secondaryColor,
-                                      size: 18,
+                                    ResponsiveGap(
+                                      mobile: AppSpacing.mobileSmallSpace,
+                                      tablet: AppSpacing.tabletSmallSpace,
+                                      web: AppSpacing.webSmallSpace,
                                     ),
-                                    const SizedBox(width: 6),
-                                    Expanded(
-                                      child: ResponsiveText(
-                                        text: 'ayesha.khan@email.com',
-                                        type: AppTextType.body,
+
+                                    Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: AppSpacing.mobileSmallSpace,
+                                        vertical: AppSpacing.mobileSmallSpace,
                                       ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primaryColor
+                                            .withValues(alpha: 0.1),
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: ResponsiveText(
+                                        text: 'Existing',
+                                        type: AppTextType.status,
+                                        customStyle: TextStyle(
+                                          color: AppColors.primaryColor,
+                                          //fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+
+                                    ResponsiveGap(
+                                      mobile: AppSpacing.mobileVerySmallSpace,
+                                      tablet: AppSpacing.tabletVerySmallSpace,
+                                      web: AppSpacing.webVerySmallSpace,
+                                    ),
+
+                                    ResponsiveText(
+                                      text:
+                                          'Age: ${age != null ? '$age years' : 'Not available'}',
+                                      type: AppTextType.smallBody,
+                                    ),
+
+                                    ResponsiveGap(
+                                      mobile: AppSpacing.mobileVerySmallSpace,
+                                      tablet: AppSpacing.tabletVerySmallSpace,
+                                      web: AppSpacing.webVerySmallSpace,
+                                    ),
+
+                                    ResponsiveText(
+                                      text:
+                                          'Gender: ${patient['gender'] ?? 'Not available'}',
+                                      type: AppTextType.smallBody,
                                     ),
                                   ],
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-
-                          // Divider and additional details
-                          Container(
-                            height: 85,
-                            width: 1,
-                            color: AppColors.borderColor,
-                          ),
-
-                          SizedBox(width: horizontalPadding),
-
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                ResponsiveGap(
-                                  mobile: AppSpacing.mobileSmallSpace,
-                                  tablet: AppSpacing.tabletSmallSpace,
-                                  web: AppSpacing.webSmallSpace,
-                                ),
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.mobileSmallSpace,
-                                    vertical: AppSpacing.mobileSmallSpace,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primaryColor.withValues(
-                                      alpha: 0.1,
-                                    ),
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: ResponsiveText(
-                                    text: 'Existing',
-                                    type: AppTextType.status,
-                                    customStyle: TextStyle(
-                                      color: AppColors.primaryColor,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-
-                                ResponsiveGap(
-                                  mobile: AppSpacing.mobileVerySmallSpace,
-                                  tablet: AppSpacing.tabletVerySmallSpace,
-                                  web: AppSpacing.webVerySmallSpace,
-                                ),
-
-                                ResponsiveText(
-                                  text: 'Age: 28 years',
-                                  type: AppTextType.body,
-                                ),
-
-                                ResponsiveGap(
-                                  mobile: AppSpacing.mobileVerySmallSpace,
-                                  tablet: AppSpacing.tabletVerySmallSpace,
-                                  web: AppSpacing.webVerySmallSpace,
-                                ),
-
-                                ResponsiveText(
-                                  text: 'Gender: Female',
-                                  type: AppTextType.body,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
                   ),
                   ResponsiveGap(
                     mobile: AppSpacing.mobileSmallSpace,
@@ -238,35 +322,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                     tablet: AppSpacing.tabletVerySmallSpace,
                     web: AppSpacing.webVerySmallSpace,
                   ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: DashboardSummaryCard(
-                          title: 'Exercise Completion',
-                          icon: Icons.fitness_center,
-                          iconColor: const Color(0xFF008F70),
-                          iconBackgroundColor: AppColors.primaryColor
-                              .withValues(alpha: 0.1),
-                          value: '17/20',
-                          showProgress: true,
-                          progressValue: 0.78,
-                          //description: 'Exercise completed',
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: DashboardSummaryCard(
-                          title: 'Average Pain',
-                          value: '3/10',
-                          description: '',
-                          icon: Icons.health_and_safety,
-                          iconColor: Color(0xFF008F70),
-                          iconBackgroundColor: AppColors.primaryColor
-                              .withValues(alpha: 0.1),
-                        ),
-                      ),
-                    ],
-                  ),
+                  PatientProgressSummary(patientId: widget.patientId),
                   ResponsiveGap(
                     mobile: AppSpacing.mobileSmallSpace,
                     tablet: AppSpacing.tabletSmallSpace,
@@ -283,90 +339,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                   ),
 
                   // Exercise Progress Card
-                  Card(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: MediaQuery.sizeOf(context).width < 600
-                            ? 12
-                            : 20,
-                        vertical: MediaQuery.sizeOf(context).width < 600
-                            ? 12
-                            : 16,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          // Clipboard Icon
-                          Container(
-                            height: MediaQuery.sizeOf(context).width < 600
-                                ? 60
-                                : 68,
-                            width: MediaQuery.sizeOf(context).width < 600
-                                ? 60
-                                : 68,
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryColor.withValues(
-                                alpha: 0.10,
-                              ),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.assignment_turned_in_outlined,
-                              color: AppColors.primaryColor,
-                              size: 34,
-                            ),
-                          ),
-
-                          const SizedBox(width: 14),
-
-                          // Completed Exercises
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                ResponsiveText(
-                                  text: '17 / 20',
-                                  type: AppTextType.mainHeading,
-                                ),
-                                ResponsiveText(
-                                  text: 'Exercises Completed',
-                                  type: AppTextType.body,
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          // Vertical Divider
-                          Container(
-                            height: 52,
-                            width: 1,
-                            color: AppColors.borderColor,
-                          ),
-
-                          const SizedBox(width: 14),
-
-                          // Completion Rate
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                ResponsiveText(
-                                  text: '85%',
-                                  type: AppTextType.mainHeading,
-                                ),
-                                ResponsiveText(
-                                  text: 'Completion Rate',
-                                  type: AppTextType.body,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  ExerciseProgressSummary(patientId: widget.patientId),
                   ResponsiveGap(
                     mobile: AppSpacing.mobileSmallSpace,
                     tablet: AppSpacing.tabletSmallSpace,
@@ -382,9 +355,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                     web: AppSpacing.webVerySmallSpace,
                   ),
                   // Pain Progression Chart
-                  PainProgressionChart(
-                    painScores: const [6, 5, 5.1, 4, 4.1, 3, 3.1],
-                  ),
+                  PainProgressionChart(patientId: widget.patientId),
                   ResponsiveGap(
                     mobile: AppSpacing.mobileSmallSpace,
                     tablet: AppSpacing.tabletSmallSpace,
@@ -431,65 +402,102 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                     web: AppSpacing.webVerySmallSpace,
                   ),
 
-                  SizedBox(
-                    width: double.infinity,
-                    child: Card(
-                      child: ListTile(
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.mobileMediumSpace,
-                          vertical: AppSpacing.mobileSmallSpace,
-                        ),
-                        leading: Container(
-                          height: 44,
-                          width: 44,
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryColor.withValues(
-                              alpha: 0.10,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(
-                            Icons.calendar_month_outlined,
-                            color: AppColors.primaryColor,
-                            size: 24,
-                          ),
-                        ),
-                        title: ResponsiveText(
-                          text: 'Knee Rehabilitation Plan',
-                          type: AppTextType.cardTitle,
-                        ),
-                        subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: ResponsiveText(
-                            text:
-                                '3 Exercises • 3 Sets • 10 Reps • 3 Times/Week',
-                            type: AppTextType.smallBody,
-                            maxLines: 2,
-                          ),
-                        ),
-                        trailing: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpacing.mobileSmallSpace,
-                            vertical: AppSpacing.mobileSmallSpace,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryColor.withValues(
-                              alpha: 0.1,
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: ResponsiveText(
-                            text: 'Active',
-                            type: AppTextType.status,
-                            customStyle: TextStyle(
-                              color: AppColors.primaryColor,
-                              fontWeight: FontWeight.w600,
+                  Consumer<RehabPlanProvider>(
+                    builder: (context, planProvider, child) {
+                      if (planProvider.patientPlansLoading) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+
+                      if (planProvider.patientPlansErrorMessage != null) {
+                        return const ResponsiveText(
+                          text: 'Unable to load rehabilitation plan.',
+                          type: AppTextType.body,
+                        );
+                      }
+
+                      final plans = planProvider.patientPlans;
+
+                      if (plans.isEmpty) {
+                        return Card(
+                          child: ListTile(
+                            title: ResponsiveText(
+                              text: 'No rehabilitation plan assigned',
+                              type: AppTextType.body,
                             ),
                           ),
+                        );
+                      }
+
+                      // Display the active plan first, otherwise the latest available plan.
+                      final sortedPlans = [...plans]
+                        ..sort((a, b) {
+                          final aActive = a.status.toLowerCase() == 'active';
+                          final bActive = b.status.toLowerCase() == 'active';
+
+                          return (bActive ? 1 : 0).compareTo(aActive ? 1 : 0);
+                        });
+
+                      final plan = sortedPlans.first;
+                      final isActive = plan.status.toLowerCase() == 'active';
+
+                      return SizedBox(
+                        width: double.infinity,
+                        child: Card(
+                          child: ListTile(
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: AppSpacing.mobileMediumSpace,
+                              vertical: AppSpacing.mobileSmallSpace,
+                            ),
+                            leading: Container(
+                              height: 44,
+                              width: 44,
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryColor.withValues(
+                                  alpha: 0.10,
+                                ),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.calendar_month_outlined,
+                                color: AppColors.primaryColor,
+                                size: 24,
+                              ),
+                            ),
+                            title: ResponsiveText(
+                              text: plan.planName,
+                              type: AppTextType.cardTitle,
+                              maxLines: 1,
+                            ),
+                            trailing: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: AppSpacing.mobileSmallSpace,
+                                vertical: AppSpacing.mobileSmallSpace,
+                              ),
+                              decoration: BoxDecoration(
+                                color:
+                                    (isActive
+                                            ? AppColors.primaryColor
+                                            : AppColors.borderColor)
+                                        .withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: ResponsiveText(
+                                text: plan.status,
+                                type: AppTextType.status,
+                                customStyle: TextStyle(
+                                  color: isActive
+                                      ? AppColors.primaryColor
+                                      : AppColors.textColor,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
+
                   ResponsiveGap(
                     mobile: AppSpacing.mobileSmallSpace,
                     tablet: AppSpacing.tabletSmallSpace,
@@ -554,22 +562,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                     web: AppSpacing.webVerySmallSpace,
                   ),
 
-                  RecentActivityCard(
-                    activities: const [
-                      RecentActivityItem(
-                        exerciseName: 'Quadriceps Set',
-                        dateTime: '12 Oct 2026, 10:30 AM',
-                        difficulty: 'Easy',
-                        painScore: '3/10',
-                      ),
-                      RecentActivityItem(
-                        exerciseName: 'Straight Leg Raise',
-                        dateTime: '12 Oct 2026, 10:15 AM',
-                        difficulty: 'Medium',
-                        painScore: '4/10',
-                      ),
-                    ],
-                  ),
+                  RecentActivityCard(patientId: widget.patientId),
                   ResponsiveGap(
                     mobile: AppSpacing.mobileLargeSpace,
                     tablet: AppSpacing.tabletLargeSpace,
@@ -620,7 +613,12 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                   child: SizedBox(
                     height: AppDimensions.largeButtonHeight,
                     child: ElevatedButton.icon(
-                      onPressed: () {},
+                      onPressed: () {
+                        AppRoutes.toAssign(
+                          context,
+                          builder: (context) => const AssignNewPlanScreen(),
+                        );
+                      },
                       icon: const Icon(Icons.add),
                       label: ResponsiveText(
                         text: 'Assign New Plan',

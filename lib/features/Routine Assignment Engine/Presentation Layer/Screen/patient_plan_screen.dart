@@ -15,7 +15,9 @@ import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentat
 import 'package:provider/provider.dart';
 
 class PatientPlanScreen extends StatefulWidget {
-  const PatientPlanScreen({super.key});
+  const PatientPlanScreen({super.key, this.physiotherapistId});
+
+  final String? physiotherapistId;
 
   @override
   State<PatientPlanScreen> createState() => _PatientPlanScreenState();
@@ -50,7 +52,7 @@ class _PatientPlanScreenState extends State<PatientPlanScreen> {
 
       _rehabPlanProvider!.addListener(_handlePlanUpdates);
 
-      _rehabPlanProvider!.listenToPatientPlans(patientId);
+      _rehabPlanProvider!.listenToPatientPlans(patientId: patientId);
     });
   }
 

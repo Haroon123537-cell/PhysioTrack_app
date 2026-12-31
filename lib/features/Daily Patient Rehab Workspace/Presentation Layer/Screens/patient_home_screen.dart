@@ -64,7 +64,7 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
 
       if (patientId != null) {
         _rehabPlanProvider = context.read<RehabPlanProvider>();
-        _rehabPlanProvider!.listenToPatientPlans(patientId);
+        _rehabPlanProvider!.listenToPatientPlans(patientId: patientId!);
       }
     });
 

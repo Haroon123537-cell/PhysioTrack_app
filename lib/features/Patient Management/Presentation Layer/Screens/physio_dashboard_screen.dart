@@ -11,10 +11,12 @@ import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/connection_request_provider.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/notification_screen.dart';
+import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/patient_details_screen.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/dashboard_summary_card.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/patient_list_tiles.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Providers/rehab_plan_provider.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/assign_new_plan_screen.dart';
+import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/patient_plan_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/plan_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -204,11 +206,9 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                               alpha: 0.08,
                             ),
                             onTap: () {
-                              Navigator.push(
+                              AppRoutes.tonotify(
                                 context,
-                                MaterialPageRoute(
-                                  builder: (context) => PlanScreen(),
-                                ),
+                                builder: (_) => const PlanScreen(),
                               );
                             },
                             child: DashboardSummaryCard(
@@ -319,11 +319,9 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                         width: buttonWidth,
                         child: ElevatedButton(
                           onPressed: () {
-                            Navigator.push(
+                            AppRoutes.tonotify(
                               context,
-                              MaterialPageRoute(
-                                builder: (context) => AssignNewPlanScreen(),
-                              ),
+                              builder: (_) => const AssignNewPlanScreen(),
                             );
                           },
                           style: AppButtonTheme.secondary(
@@ -500,13 +498,31 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                             final dob = dobValue.toDate();
                             final age = calculateAge(dob);
 
-                            return PatientListTile(
-                              name: patient['fullName'] ?? 'Unknown Patient',
-                              gender: patient['gender'] ?? '—',
-                              age: age,
-                              condition: request.condition,
-                              status: 'Existing',
-                              progress: null,
+                            return MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(16),
+                                hoverColor: AppColors.primaryColor.withValues(
+                                  alpha: 0.08,
+                                ),
+                                onTap: () {
+                                  AppRoutes.toPatientDetails(
+                                    context,
+                                    builder: (context) => PatientDetailsScreen(
+                                      patientId: request.patientId,
+                                    ),
+                                  );
+                                },
+                                child: PatientListTile(
+                                  name:
+                                      patient['fullName'] ?? 'Unknown Patient',
+                                  gender: patient['gender'] ?? '—',
+                                  age: age,
+                                  condition: request.condition,
+                                  status: 'Existing',
+                                  progress: null,
+                                ),
+                              ),
                             );
                           },
                         );

@@ -292,7 +292,12 @@ class MyApp extends StatelessWidget {
             const PasswordResetCompletionScreen(),
         '/patient_home_screen': (context) => const PatientHomeScreen(),
         '/forget_pass': (context) => const ForgetPasswordScreen(),
-        '/patient_detail': (context) => const PatientDetailsScreen(),
+        '/patient_detail': (context) {
+          final patientId =
+              ModalRoute.of(context)!.settings.arguments as String;
+
+          return PatientDetailsScreen(patientId: patientId);
+        },
         '/physio_dashboard': (context) => const PhysioDashboardScreen(),
         '/patient_profile': (context) => const PatientProfileScreen(),
         '/phsio_profile': (context) => const PhysioProfileScreen(),

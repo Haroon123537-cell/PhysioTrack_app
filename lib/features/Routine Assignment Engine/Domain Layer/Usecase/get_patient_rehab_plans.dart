@@ -7,7 +7,10 @@ class GetPatientRehabPlans {
 
   GetPatientRehabPlans({required this.repository});
 
-  Stream<List<RehabPlan>> call(String patientId) {
-    return repository.getPatientRehabPlans(patientId);
+  Stream<List<RehabPlan>> call({
+    required String patientId,
+    String? physiotherapistId,
+  }) {
+    return repository.getPatientRehabPlans(patientId, physiotherapistId);
   }
 }

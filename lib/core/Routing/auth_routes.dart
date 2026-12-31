@@ -50,6 +50,20 @@ class AppRoutes {
     await _navigateWithLoading(context, builder: builder);
   }
 
+  static Future<void> toAssignPlan(
+    BuildContext context, {
+    required WidgetBuilder builder,
+  }) async {
+    await _navigateWithLoading(context, builder: builder);
+  }
+
+  static Future<void> toPlan(
+    BuildContext context, {
+    required WidgetBuilder builder,
+  }) async {
+    await _navigateWithLoading(context, builder: builder);
+  }
+
   // ==========================================
   // 3. REGISTRATION / FORGOT PASSWORD TO LOGIN
   // ==========================================
@@ -66,6 +80,20 @@ class AppRoutes {
     required WidgetBuilder builder,
   }) async {
     await _navigateWithLoading(context, builder: builder, replaceCurrent: true);
+  }
+
+  static Future<void> toPatientDetails(
+    BuildContext context, {
+    required WidgetBuilder builder,
+  }) async {
+    await _navigateWithLoading(context, builder: builder);
+  }
+
+  static Future<void> toAssign(
+    BuildContext context, {
+    required WidgetBuilder builder,
+  }) async {
+    await _navigateWithLoading(context, builder: builder);
   }
 
   // ==========================================

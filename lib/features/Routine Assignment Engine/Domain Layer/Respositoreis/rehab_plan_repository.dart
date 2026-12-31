@@ -5,8 +5,10 @@ abstract class RehabPlanRepository {
   Future<String> assignRehabPlan(RehabPlan plan);
 
   // Get all plans assigned to a patient
-  Stream<List<RehabPlan>> getPatientRehabPlans(String patientId);
-
+  Stream<List<RehabPlan>> getPatientRehabPlans(
+    String patientId,
+    String? physiotherapistId,
+  );
   // Get all plans created by a physiotherapist
   Stream<List<RehabPlan>> getPhysiotherapistRehabPlans(
     String physiotherapistId,

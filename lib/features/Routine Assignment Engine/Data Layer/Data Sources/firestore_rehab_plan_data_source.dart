@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import '../Models/rehab_plan_model.dart';
 
@@ -24,16 +25,25 @@ class FirestoreRehabPlanDataSource {
   }
 
   // Get rehabilitation plans assigned to a patient
-  Stream<List<RehabPlanModel>> getPatientRehabPlans(String patientId) {
-    return _firestore
+  Stream<List<RehabPlanModel>> getPatientRehabPlans(
+    String patientId,
+    String? physiotherapistId,
+  ) {
+    debugPrint('FETCHING PATIENT: $patientId');
+    debugPrint('FETCHING PHYSIOTHERAPIST: $physiotherapistId');
+    Query<Map<String, dynamic>> query = _firestore
         .collection('rehabPlans')
-        .where('patientId', isEqualTo: patientId)
-        .snapshots()
-        .map((snapshot) {
-          return snapshot.docs.map((doc) {
-            return RehabPlanModel.fromMap(doc.data(), id: doc.id);
-          }).toList();
-        });
+        .where('patientId', isEqualTo: patientId);
+
+    if (physiotherapistId != null) {
+      query = query.where('physiotherapistId', isEqualTo: physiotherapistId);
+    }
+
+    return query.snapshots().map((snapshot) {
+      return snapshot.docs
+          .map((doc) => RehabPlanModel.fromMap(doc.data(), id: doc.id))
+          .toList();
+    });
   }
 
   // Get rehabilitation plans assigned by a physiotherapist

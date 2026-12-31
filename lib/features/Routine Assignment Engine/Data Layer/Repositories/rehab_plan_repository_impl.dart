@@ -17,9 +17,13 @@ class RehabPlanRepositoryImpl implements RehabPlanRepository {
   }
 
   @override
-  Stream<List<RehabPlan>> getPatientRehabPlans(String patientId) {
+  @override
+  Stream<List<RehabPlan>> getPatientRehabPlans(
+    String patientId,
+    String? physiotherapistId,
+  ) {
     return dataSource
-        .getPatientRehabPlans(patientId)
+        .getPatientRehabPlans(patientId, physiotherapistId)
         .map((plans) => List<RehabPlan>.from(plans));
   }
 

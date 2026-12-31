@@ -45,7 +45,12 @@ class RehabPlanProvider extends ChangeNotifier {
   StreamSubscription<List<RehabPlan>>? _physiotherapistPlansSubscription;
 
   // Listen to plans assigned to a patient.
-  void listenToPatientPlans(String patientId) {
+  void listenToPatientPlans({
+    required String patientId,
+    String? physiotherapistId,
+  }) {
+    debugPrint('QUERY PATIENT ID: $patientId');
+    debugPrint('QUERY PHYSIOTHERAPIST ID: $physiotherapistId');
     _patientPlansSubscription?.cancel();
 
     patientPlansLoading = true;
@@ -53,19 +58,23 @@ class RehabPlanProvider extends ChangeNotifier {
     patientPlans = [];
     notifyListeners();
 
-    _patientPlansSubscription = getPatientRehabPlans(patientId).listen(
-      (plans) {
-        patientPlans = plans;
-        patientPlansLoading = false;
-        patientPlansErrorMessage = null;
-        notifyListeners();
-      },
-      onError: (error) {
-        patientPlansLoading = false;
-        patientPlansErrorMessage = error.toString();
-        notifyListeners();
-      },
-    );
+    _patientPlansSubscription =
+        getPatientRehabPlans(
+          patientId: patientId,
+          physiotherapistId: physiotherapistId,
+        ).listen(
+          (plans) {
+            patientPlans = plans;
+            patientPlansLoading = false;
+            patientPlansErrorMessage = null;
+            notifyListeners();
+          },
+          onError: (error) {
+            patientPlansLoading = false;
+            patientPlansErrorMessage = error.toString();
+            notifyListeners();
+          },
+        );
   }
 
   // Listen to plans assigned by a physiotherapist.
