@@ -70,7 +70,10 @@ class FirestoreConnectionRequestDataSource {
         throw Exception('This request has already been processed.');
       }
 
-      transaction.update(requestRef, {'status': status});
+      transaction.update(requestRef, {
+        'status': status,
+        if (status == 'accepted') 'acceptedAt': FieldValue.serverTimestamp(),
+      });
     });
   }
 

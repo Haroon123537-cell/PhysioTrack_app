@@ -8,6 +8,7 @@ class ConnectionRequestModel {
   final String description;
   final String status;
   final DateTime createdAt;
+  final DateTime? acceptedAt;
 
   const ConnectionRequestModel({
     required this.id,
@@ -17,6 +18,7 @@ class ConnectionRequestModel {
     required this.status,
     required this.createdAt,
     required this.description,
+    this.acceptedAt,
   });
 
   // Convert Firestore data into a model
@@ -34,6 +36,9 @@ class ConnectionRequestModel {
       createdAt: map['createdAt'] is Timestamp
           ? (map['createdAt'] as Timestamp).toDate()
           : DateTime.now(),
+      acceptedAt: map['acceptedAt'] is Timestamp
+          ? (map['acceptedAt'] as Timestamp).toDate()
+          : null,
     );
   }
 
@@ -46,6 +51,7 @@ class ConnectionRequestModel {
       'description': description,
       'status': status,
       'createdAt': Timestamp.fromDate(createdAt),
+      'acceptedAt': acceptedAt != null ? Timestamp.fromDate(acceptedAt!) : null,
     };
   }
 }

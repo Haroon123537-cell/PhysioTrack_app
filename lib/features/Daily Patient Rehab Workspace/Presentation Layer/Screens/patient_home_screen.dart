@@ -62,10 +62,8 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
 
       _patientActivityProvider!.listenToPatientActivities(patientId!);
 
-      if (patientId != null) {
-        _rehabPlanProvider = context.read<RehabPlanProvider>();
-        _rehabPlanProvider!.listenToPatientPlans(patientId: patientId!);
-      }
+      _rehabPlanProvider = context.read<RehabPlanProvider>();
+      _rehabPlanProvider!.listenToPatientPlans(patientId: patientId);
     });
 
     final dataSource = PhysiotherapistDataSource(

@@ -10,13 +10,14 @@ import 'package:physiotrack_app/core/theme/app_colors.dart';
 import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/connection_request_provider.dart';
+import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/patient_activity_provider.dart';
+import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Providers/physio_dashboard_provider.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/notification_screen.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/patient_details_screen.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/dashboard_summary_card.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/patient_list_tiles.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Providers/rehab_plan_provider.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/assign_new_plan_screen.dart';
-import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/patient_plan_screen.dart';
 import 'package:physiotrack_app/features/Routine%20Assignment%20Engine/Presentation%20Layer/Screen/plan_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -38,9 +39,23 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
   ];
 
   @override
-  @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      final physiotherapistId = FirebaseAuth.instance.currentUser?.uid;
+
+      if (physiotherapistId != null) {
+        context.read<RehabPlanProvider>().listenToPhysiotherapistPlans(
+          physiotherapistId,
+        );
+
+        context
+            .read<PatientActivityProvider>()
+            .listenToPhysiotherapistPatientActivities(physiotherapistId);
+      }
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final user = FirebaseAuth.instance.currentUser;
@@ -86,6 +101,8 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
 
     final acceptedPatients = connectionProvider.acceptedPatients;
     final totalPatients = acceptedPatients.length;
+    final activityProvider = context.watch<PatientActivityProvider>();
+    final dashboardProvider = context.watch<PhysioDashboardProvider>();
 
     // Count only active plans belonging to this physiotherapist.
     final activePlansCount = rehabPlanProvider.physiotherapistPlans
@@ -270,10 +287,10 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             ResponsiveText(
-                              text: '78%',
+                              text:
+                                  '${dashboardProvider.overallExerciseCompletion.round()}%',
                               type: AppTextType.mainHeading,
                             ),
-
                             ResponsiveGap(
                               mobile: AppSpacing.mobileVerySmallSpace,
                               tablet: AppSpacing.tabletVerySmallSpace,
@@ -283,7 +300,10 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(20),
                               child: LinearProgressIndicator(
-                                value: 0.78,
+                                value:
+                                    dashboardProvider
+                                        .overallExerciseCompletion /
+                                    100,
                                 minHeight: 10,
                                 backgroundColor: AppColors.borderColor,
                                 valueColor: const AlwaysStoppedAnimation<Color>(
@@ -292,11 +312,6 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                               ),
                             ),
                           ],
-                        ),
-
-                        trailing: Icon(
-                          Icons.chevron_right,
-                          color: AppColors.textColor,
                         ),
                       ),
                     ),
@@ -344,72 +359,93 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                     tablet: AppSpacing.tabletSmallSpace,
                     web: AppSpacing.webSmallSpace,
                   ),
-                  Row(
-                    children: List.generate(3, (index) {
-                      final labels = ['All (12)', 'Existing (11)', 'New (1)'];
-                      final isSelected = selectedFilter == index;
+                  Builder(
+                    builder: (context) {
+                      final newPatientsCount = acceptedPatients.where((
+                        request,
+                      ) {
+                        final acceptedAt = request.acceptedAt;
 
-                      return Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                            right: index == 2
-                                ? 0
-                                : AppSpacing.mobileVerySmallSpace,
-                          ),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(12),
-                            onTap: () {
-                              setState(() {
-                                selectedFilter = index;
-                              });
-                            },
-                            child: Container(
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? AppColors.primaryColor
-                                    : AppColors.surfaceColor,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: isSelected
-                                      ? AppColors.primaryColor
-                                      : AppColors.borderColor,
-                                ),
+                        return acceptedAt == null ||
+                            DateTime.now().difference(acceptedAt).inDays < 7;
+                      }).length;
+
+                      final existingPatientsCount =
+                          acceptedPatients.length - newPatientsCount;
+
+                      final labels = [
+                        'All (${acceptedPatients.length})',
+                        'Existing ($existingPatientsCount)',
+                        'New ($newPatientsCount)',
+                      ];
+
+                      return Row(
+                        children: List.generate(3, (index) {
+                          final isSelected = selectedFilter == index;
+
+                          return Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                right: index == 2
+                                    ? 0
+                                    : AppSpacing.mobileVerySmallSpace,
                               ),
-                              alignment: Alignment.center,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  ResponsiveText(
-                                    text: labels[index],
-                                    type: AppTextType.body,
-                                    customStyle: TextStyle(
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: () {
+                                  setState(() {
+                                    selectedFilter = index;
+                                  });
+                                },
+                                child: Container(
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? AppColors.primaryColor
+                                        : AppColors.surfaceColor,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
                                       color: isSelected
-                                          ? Colors.white
-                                          : AppColors.textColor,
-                                      fontWeight: FontWeight.w600,
+                                          ? AppColors.primaryColor
+                                          : AppColors.borderColor,
                                     ),
                                   ),
-
-                                  if (index == 2) ...[
-                                    const SizedBox(width: 5),
-                                    Container(
-                                      height: 8,
-                                      width: 8,
-                                      decoration: const BoxDecoration(
-                                        color: Colors.red,
-                                        shape: BoxShape.circle,
+                                  alignment: Alignment.center,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      ResponsiveText(
+                                        text: labels[index],
+                                        type: AppTextType.body,
+                                        customStyle: TextStyle(
+                                          color: isSelected
+                                              ? Colors.white
+                                              : AppColors.textColor,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ],
+                                      if (index == 2 &&
+                                          newPatientsCount > 0) ...[
+                                        const SizedBox(width: 5),
+                                        Container(
+                                          height: 8,
+                                          width: 8,
+                                          decoration: const BoxDecoration(
+                                            color: Colors.red,
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
+                          );
+                        }),
                       );
-                    }),
+                    },
                   ),
                   ResponsiveGap(
                     mobile: AppSpacing.mobileMediumSpace,
@@ -436,8 +472,9 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                   else if (connectionProvider.acceptedPatientsErrorMessage !=
                       null)
                     Center(
-                      child: Text(
-                        connectionProvider.acceptedPatientsErrorMessage!,
+                      child: ResponsiveText(
+                        text: connectionProvider.acceptedPatientsErrorMessage!,
+                        type: AppTextType.body,
                       ),
                     )
                   else if (acceptedPatients.isEmpty)
@@ -458,6 +495,64 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                       itemBuilder: (context, index) {
                         final request = acceptedPatients[index];
 
+                        // Find this patient's active rehabilitation plans.
+                        final patientPlans = rehabPlanProvider
+                            .physiotherapistPlans
+                            .where(
+                              (plan) =>
+                                  plan.patientId == request.patientId &&
+                                  plan.status.toLowerCase() == 'active',
+                            )
+                            .toList();
+
+                        // Calculate total scheduled sessions.
+                        int totalSessions = 0;
+
+                        for (final plan in patientPlans) {
+                          final weeks =
+                              int.tryParse(
+                                RegExp(r'\d+')
+                                        .firstMatch(plan.duration)
+                                        ?.group(0) ??
+                                    '',
+                              ) ??
+                              1;
+
+                          for (final exercise in plan.exercises) {
+                            totalSessions +=
+                                exercise.scheduledDays.length * weeks;
+                          }
+                        }
+
+                        // Count completed sessions for this patient's active plans.
+                        final activePlanIds = patientPlans
+                            .map((plan) => plan.id)
+                            .toSet();
+
+                        final completedSessions = activityProvider
+                            .patientActivities
+                            .where(
+                              (activity) =>
+                                  activity.patientId == request.patientId &&
+                                  activity.isCompleted &&
+                                  activePlanIds.contains(activity.rehabPlanId),
+                            )
+                            .length;
+
+                        // Calculate completion percentage.
+                        final int progress = totalSessions == 0
+                            ? 0
+                            : ((completedSessions / totalSessions) * 100)
+                                  .round()
+                                  .clamp(0, 100);
+
+                        // Calculate New / Existing status.
+                        final acceptedAt = request.acceptedAt;
+
+                        final bool isNew =
+                            acceptedAt == null ||
+                            DateTime.now().difference(acceptedAt).inDays < 7;
+
                         return FutureBuilder<Map<String, dynamic>?>(
                           future: connectionProvider.fetchPatientDetails(
                             request.patientId,
@@ -465,7 +560,7 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                           builder: (context, snapshot) {
                             if (snapshot.connectionState ==
                                 ConnectionState.waiting) {
-                              return Padding(
+                              return const Padding(
                                 padding: EdgeInsets.all(16),
                                 child: Center(
                                   child: CircularProgressIndicator(),
@@ -483,7 +578,6 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                             }
 
                             final patient = snapshot.data!;
-
                             final dobValue = patient['dateofbirth'];
 
                             if (dobValue is! Timestamp) {
@@ -519,8 +613,8 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                                   gender: patient['gender'] ?? '—',
                                   age: age,
                                   condition: request.condition,
-                                  status: 'Existing',
-                                  progress: null,
+                                  status: isNew ? 'New' : 'Existing',
+                                  progress: progress,
                                 ),
                               ),
                             );
@@ -528,6 +622,7 @@ class _PhysioDashboardScreenState extends State<PhysioDashboardScreen> {
                         );
                       },
                     ),
+
                   ResponsiveGap(
                     mobile: AppSpacing.mobileVeryLargeSpace,
                     tablet: AppSpacing.tabletVeryLargeSpace,

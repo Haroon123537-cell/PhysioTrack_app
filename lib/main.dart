@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:path/path.dart';
 //import 'package:physiotrack_app/button_test_screen.dart';
 //import 'package:physiotrack_app/card_style_testing.dart';
 //import 'package:physiotrack_app/core/space_testing.dart';
@@ -53,6 +52,7 @@ import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentatio
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/login_screen.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/Presentation%20Layer/Screens/registration_screen.dart';
 import 'package:physiotrack_app/features/Multi-role%20Authentication/State%20Management/auth_provider.dart';
+import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Providers/physio_dashboard_provider.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/patient_details_screen.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Screens/physio_dashboard_screen.dart';
 import 'package:physiotrack_app/features/Profile%20Management/Data%20Layer/Repositories/profile_repository_impl.dart';
@@ -268,6 +268,12 @@ void main() async {
                   GetPhysiotherapistPatientActivities(repository),
             );
           },
+        ),
+        ChangeNotifierProvider(
+          create: (context) => PhysioDashboardProvider(
+            rehabPlanProvider: context.read<RehabPlanProvider>(),
+            patientActivityProvider: context.read<PatientActivityProvider>(),
+          ),
         ),
       ],
       child: const MyApp(),

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
 import 'package:physiotrack_app/core/theme/app_colors.dart';
+import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:physiotrack_app/core/theme/app_text_style.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class AssignedExerciseTile extends StatelessWidget {
   final String title;
@@ -11,7 +13,7 @@ class AssignedExerciseTile extends StatelessWidget {
   final String sets;
   final String reps;
   final String holdDuration;
-  final VoidCallback? onWatchVideo;
+  final String videoUrl;
 
   const AssignedExerciseTile({
     super.key,
@@ -20,11 +22,22 @@ class AssignedExerciseTile extends StatelessWidget {
     required this.sets,
     required this.reps,
     required this.holdDuration,
-    this.onWatchVideo,
+    required this.videoUrl,
   });
+
+  Future<void> _openVideo() async {
+    final uri = Uri.tryParse(videoUrl);
+
+    if (uri == null || !uri.hasScheme) return;
+
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.all(12),
@@ -55,7 +68,7 @@ class AssignedExerciseTile extends StatelessWidget {
           ],
         ),
         trailing: TextButton.icon(
-          onPressed: onWatchVideo,
+          onPressed: videoUrl.trim().isEmpty ? null : _openVideo,
           style: TextButton.styleFrom(
             backgroundColor: AppColors.backgroundColor,
             foregroundColor: AppColors.primaryColor,
@@ -63,8 +76,18 @@ class AssignedExerciseTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
             ),
           ),
-          icon: const Icon(Icons.play_arrow, size: 20),
-          label: const Text('Watch Video'),
+          icon: Icon(
+            Icons.play_arrow,
+            size: AppDimensions.buttonIconSize(width),
+          ),
+          label: ResponsiveText(
+            text: 'Watch Video',
+            type: AppTextType.label,
+            customStyle: TextStyle(
+              color: AppColors.primaryColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
       ),
     );
@@ -80,13 +103,21 @@ class AssignedExerciseTile extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: AppColors.primaryColor, size: 18),
-          const SizedBox(width: 5),
-          Text(
-            value,
-            style: CommonTextStyles.smallBody.copyWith(
-              color: AppColors.textColor,
-            ),
+          Icon(
+            icon,
+            color: AppColors.primaryColor,
+            size: AppDimensions.buttonIconSize(0),
+          ),
+          ResponsiveGap(
+            mobile: AppSpacing.mobileVerySmallSpace,
+            tablet: AppSpacing.tabletVerySmallSpace,
+            web: AppSpacing.webVerySmallSpace,
+            axis: Axis.horizontal,
+          ),
+          ResponsiveText(
+            text: value,
+            type: AppTextType.smallBody,
+            customStyle: TextStyle(color: AppColors.textColor),
           ),
         ],
       ),

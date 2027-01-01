@@ -13,7 +13,6 @@ import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Pre
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/patient_activity_provider.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/PatientProgressSummary.dart';
 //import 'package:physiotrack_app/core/theme/app_text_style.dart';
-import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/dashboard_summary_card.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/exercise_progress_summary.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/pain_progression_chart.dart';
 import 'package:physiotrack_app/features/Patient%20Management/Presentation%20Layer/Widgets/patient_recent_activity.dart';
@@ -103,14 +102,6 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
           text: "Patient Details",
           type: AppTextType.sectionHeading,
         ),
-        actions: [
-          IconButton(
-            color: AppColors.textColor,
-            onPressed: () {},
-            icon: Icon(Icons.person_remove_outlined),
-          ),
-          SizedBox(width: 10),
-        ],
       ),
 
       body: SafeArea(
@@ -370,9 +361,55 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                       ),
                       TextButton(
                         onPressed: () {
+                          final plans = context
+                              .read<RehabPlanProvider>()
+                              .patientPlans;
+
+                          if (plans.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                backgroundColor: AppColors.secondaryColor,
+                                content: ResponsiveText(
+                                  text: 'No rehabilitation plan available.',
+                                  type: AppTextType.body,
+                                  customStyle: TextStyle(color: Colors.white),
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+
+                          // Use exactly the same selection logic as the plan card.
+                          final sortedPlans = [...plans]
+                            ..sort((a, b) {
+                              final aActive =
+                                  a.status.toLowerCase() == 'active';
+                              final bActive =
+                                  b.status.toLowerCase() == 'active';
+
+                              return (bActive ? 1 : 0).compareTo(
+                                aActive ? 1 : 0,
+                              );
+                            });
+
+                          final selectedPlan = sortedPlans.first;
+
+                          debugPrint(
+                            'SELECTED PLAN NAME: ${selectedPlan.planName}',
+                          );
+                          debugPrint('SELECTED PLAN ID: ${selectedPlan.id}');
+
+                          if (selectedPlan.id.isEmpty) {
+                            debugPrint(
+                              'ERROR: Selected rehabilitation plan ID is empty.',
+                            );
+                            return;
+                          }
+
                           showDialog(
                             context: context,
-                            builder: (context) => const PatientPlanDetails(),
+                            builder: (dialogContext) =>
+                                PatientPlanDetails(planId: selectedPlan.id),
                           );
                         },
                         child: Row(
@@ -512,25 +549,24 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                       ),
                       TextButton(
                         onPressed: () {
+                          final plans = context
+                              .read<RehabPlanProvider>()
+                              .patientPlans;
+
+                          final activePlans = plans
+                              .where(
+                                (plan) => plan.status.toLowerCase() == 'active',
+                              )
+                              .toList();
+
+                          if (activePlans.isEmpty) {
+                            return;
+                          }
                           showDialog(
                             context: context,
                             builder: (context) => PatientRecentActivity(
-                              totalRecords: 28,
-                              planDuration: '10 Oct 2026 – 30 Oct 2026',
-                              activities: const [
-                                RecentActivityItem(
-                                  exerciseName: 'Quadriceps Set',
-                                  dateTime: '12 Oct 2026, 10:30 AM',
-                                  difficulty: 'Easy',
-                                  painScore: '3/10',
-                                ),
-                                RecentActivityItem(
-                                  exerciseName: 'Straight Leg Raise',
-                                  dateTime: '12 Oct 2026, 10:15 AM',
-                                  difficulty: 'Medium',
-                                  painScore: '4/10',
-                                ),
-                              ],
+                              patientId: widget.patientId,
+                              rehabPlanId: activePlans.first.id,
                             ),
                           );
                         },

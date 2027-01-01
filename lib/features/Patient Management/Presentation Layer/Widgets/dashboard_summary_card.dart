@@ -39,87 +39,80 @@ class DashboardSummaryCard extends StatelessWidget {
     final iconSize = width < 600 ? 54.0 : 64.0;
 
     return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: EdgeInsets.all(horizontalPadding),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Icon
-              Container(
-                height: iconSize,
-                width: iconSize,
-                decoration: BoxDecoration(
-                  color: iconBackgroundColor,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: iconColor, size: iconSize * 0.48),
+      child: Padding(
+        padding: EdgeInsets.all(horizontalPadding),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // Icon
+            Container(
+              height: iconSize,
+              width: iconSize,
+              decoration: BoxDecoration(
+                color: iconBackgroundColor,
+                shape: BoxShape.circle,
               ),
+              child: Icon(icon, color: iconColor, size: iconSize * 0.48),
+            ),
 
-              const SizedBox(width: 12),
+            const SizedBox(width: 12),
 
-              // Card information
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ResponsiveText(
-                      text: title,
-                      type: AppTextType.sectionHeading,
-                    ),
+            // Card information
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ResponsiveText(text: title, type: AppTextType.sectionHeading),
 
+                  ResponsiveGap(
+                    mobile: AppSpacing.mobileSmallSpace,
+                    tablet: AppSpacing.tabletSmallSpace,
+                    web: AppSpacing.webSmallSpace,
+                  ),
+
+                  ResponsiveText(text: value, type: AppTextType.mainHeading),
+
+                  // Optional description
+                  if (description != null) ...[
                     ResponsiveGap(
-                      mobile: AppSpacing.mobileSmallSpace,
-                      tablet: AppSpacing.tabletSmallSpace,
-                      web: AppSpacing.webSmallSpace,
+                      mobile: AppSpacing.mobileVerySmallSpace,
+                      tablet: AppSpacing.tabletVerySmallSpace,
+                      web: AppSpacing.webVerySmallSpace,
                     ),
+                    ResponsiveText(
+                      text: description!,
+                      type: AppTextType.body,
 
-                    ResponsiveText(text: value, type: AppTextType.mainHeading),
-
-                    // Optional description
-                    if (description != null) ...[
-                      ResponsiveGap(
-                        mobile: AppSpacing.mobileVerySmallSpace,
-                        tablet: AppSpacing.tabletVerySmallSpace,
-                        web: AppSpacing.webVerySmallSpace,
+                      customStyle: CommonTextStyles.smallBody.copyWith(
+                        color: AppColors.textColor,
                       ),
-                      Text(
-                        description!,
-                        style: CommonTextStyles.smallBody.copyWith(
-                          color: AppColors.textColor,
-                        ),
-                      ),
-                    ],
-
-                    // Optional progress indicator
-                    if (showProgress) ...[
-                      ResponsiveGap(
-                        mobile: AppSpacing.mobileVerySmallSpace,
-                        tablet: AppSpacing.tabletVerySmallSpace,
-                        web: AppSpacing.webVerySmallSpace,
-                      ),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: LinearProgressIndicator(
-                          value: progressValue.clamp(0.0, 1.0),
-                          minHeight: 8,
-                          backgroundColor: AppColors.borderColor,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            AppColors.primaryColor,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ],
-                ),
-              ),
 
-              Icon(Icons.chevron_right, color: AppColors.textColor, size: 26),
-            ],
-          ),
+                  // Optional progress indicator
+                  if (showProgress) ...[
+                    ResponsiveGap(
+                      mobile: AppSpacing.mobileVerySmallSpace,
+                      tablet: AppSpacing.tabletVerySmallSpace,
+                      web: AppSpacing.webVerySmallSpace,
+                    ),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: LinearProgressIndicator(
+                        value: progressValue.clamp(0.0, 1.0),
+                        minHeight: 8,
+                        backgroundColor: AppColors.borderColor,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.primaryColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

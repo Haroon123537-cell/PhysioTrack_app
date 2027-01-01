@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../Models/patient_activity_model.dart';
 
@@ -28,17 +29,25 @@ class FirestorePatientActivityDataSource {
 
   // Get a patient's activity history.
   Stream<List<PatientActivityModel>> getPatientActivities(String patientId) {
-    return _activities.where('patientId', isEqualTo: patientId).snapshots().map(
-      (snapshot) {
-        final activities = snapshot.docs.map((doc) {
-          return PatientActivityModel.fromMap(doc.id, doc.data());
-        }).toList();
+    final physiotherapistId = FirebaseAuth.instance.currentUser?.uid;
 
-        activities.sort((a, b) => b.completedAt.compareTo(a.completedAt));
+    if (physiotherapistId == null) {
+      throw Exception('User is not authenticated.');
+    }
 
-        return activities;
-      },
-    );
+    return _activities
+        .where('patientId', isEqualTo: patientId)
+        .where('physiotherapistId', isEqualTo: physiotherapistId)
+        .snapshots()
+        .map((snapshot) {
+          final activities = snapshot.docs.map((doc) {
+            return PatientActivityModel.fromMap(doc.id, doc.data());
+          }).toList();
+
+          activities.sort((a, b) => b.completedAt.compareTo(a.completedAt));
+
+          return activities;
+        });
   }
 
   // Get activities for a physiotherapist's patients.

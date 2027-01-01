@@ -174,7 +174,7 @@ class PatientListTile extends StatelessWidget {
                       minHeight: isMobile ? 7 : 9,
                       backgroundColor: AppColors.borderColor,
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        isNew ? AppColors.borderColor : AppColors.primaryColor,
+                        AppColors.primaryColor,
                       ),
                     ),
                   ),

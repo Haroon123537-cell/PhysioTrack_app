@@ -6,6 +6,7 @@ class ConnectionRequest {
   final String description;
   final String status;
   final DateTime createdAt;
+  final DateTime? acceptedAt;
 
   const ConnectionRequest({
     required this.id,
@@ -15,5 +16,6 @@ class ConnectionRequest {
     required this.description,
     required this.status,
     required this.createdAt,
+    this.acceptedAt,
   });
 }

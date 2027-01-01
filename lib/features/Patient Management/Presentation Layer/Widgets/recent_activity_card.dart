@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:physiotrack_app/core/Reusable_widgets/resusable_spaces.dart';
+import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
+import 'package:physiotrack_app/core/theme/app_colors.dart';
+import 'package:physiotrack_app/core/theme/app_dimensions.dart';
 import 'package:physiotrack_app/core/theme/app_spacing.dart';
 import 'package:provider/provider.dart';
 
-import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
-import 'package:physiotrack_app/core/theme/app_colors.dart';
-import 'package:physiotrack_app/core/theme/app_text_style.dart';
-
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Presentation%20Layer/Providers/patient_activity_provider.dart';
-
 import 'package:physiotrack_app/features/Daily%20Patient%20Rehab%20Workspace/Domain%20Layer/Entities/patient_activity_entity.dart';
 
 class RecentActivityCard extends StatelessWidget {
   final String patientId;
+  final String? rehabPlanId;
 
-  const RecentActivityCard({super.key, required this.patientId});
+  const RecentActivityCard({
+    super.key,
+    required this.patientId,
+    this.rehabPlanId,
+  });
 
   String _formatDateTime(DateTime dateTime) {
     const months = [
@@ -33,9 +36,7 @@ class RecentActivityCard extends StatelessWidget {
     ];
 
     final hour = dateTime.hour % 12 == 0 ? 12 : dateTime.hour % 12;
-
     final minute = dateTime.minute.toString().padLeft(2, '0');
-
     final period = dateTime.hour >= 12 ? 'PM' : 'AM';
 
     return '${dateTime.day} ${months[dateTime.month - 1]} '
@@ -58,8 +59,29 @@ class RecentActivityCard extends StatelessWidget {
     }
   }
 
+  Widget _buildDifficultyBadge(ExerciseDifficulty difficulty) {
+    final color = _difficultyColor(difficulty);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: ResponsiveText(
+        text: _formatDifficulty(difficulty),
+        type: AppTextType.smallBody,
+        customStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
+        maxLines: 1,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final isMobile = width < 600;
+
     return Consumer<PatientActivityProvider>(
       builder: (context, activityProvider, child) {
         if (activityProvider.isLoading) {
@@ -75,23 +97,24 @@ class RecentActivityCard extends StatelessWidget {
           );
         }
 
-        // Get this patient's completed activities.
         final activities =
             activityProvider.patientActivities
                 .where(
                   (activity) =>
-                      activity.patientId == patientId && activity.isCompleted,
+                      activity.patientId == patientId &&
+                      activity.isCompleted &&
+                      (rehabPlanId == null ||
+                          activity.rehabPlanId == rehabPlanId),
                 )
                 .toList()
               ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
 
-        // Display only the two most recent activities.
-        final recentActivities = activities.take(2).toList();
+        final recentActivities = activities;
 
         if (recentActivities.isEmpty) {
           return Card(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: EdgeInsets.all(AppSpacing.mobileMediumSpace),
               child: Center(
                 child: ResponsiveText(
                   text: 'No recent activities found.',
@@ -104,21 +127,25 @@ class RecentActivityCard extends StatelessWidget {
 
         return Card(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: EdgeInsets.symmetric(
+              horizontal: isMobile
+                  ? AppSpacing.mobileSmallSpace
+                  : AppSpacing.tabletSmallSpace,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: List.generate(recentActivities.length, (index) {
                 final activity = recentActivities[index];
 
-                final difficultyColor = _difficultyColor(activity.difficulty);
-
                 return Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      padding: EdgeInsets.symmetric(
+                        vertical: AppSpacing.mobileMediumSpace,
+                      ),
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          // Exercise icon
                           Container(
                             height: 44,
                             width: 44,
@@ -131,13 +158,16 @@ class RecentActivityCard extends StatelessWidget {
                             child: Icon(
                               Icons.fitness_center,
                               color: AppColors.primaryColor,
-                              size: 23,
+                              size: AppDimensions.dashboardIconSize(width),
                             ),
                           ),
 
-                          const SizedBox(width: 12),
+                          ResponsiveGap(
+                            mobile: AppSpacing.mobileSmallSpace,
+                            tablet: AppSpacing.tabletSmallSpace,
+                            web: AppSpacing.webSmallSpace,
+                          ),
 
-                          // Exercise information
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,36 +193,26 @@ class RecentActivityCard extends StatelessWidget {
                             ),
                           ),
 
-                          const SizedBox(width: 8),
+                          SizedBox(width: AppSpacing.mobileSmallSpace),
 
-                          // Difficulty
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: difficultyColor.withValues(alpha: 0.10),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              _formatDifficulty(activity.difficulty),
-                              style: CommonTextStyles.smallBody.copyWith(
-                                color: difficultyColor,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                          // Difficulty badge
+                          _buildDifficultyBadge(activity.difficulty),
+
+                          ResponsiveGap(
+                            mobile: AppSpacing.mobileVeryLargeSpace,
+                            tablet: AppSpacing.tabletVeryLargeSpace,
+                            web: AppSpacing.webVeryLargeSpace,
+                            axis: Axis.horizontal,
                           ),
-
-                          const SizedBox(width: 12),
 
                           // Pain score
-                          Text(
-                            'Pain: ${activity.painScore}/10',
-                            style: CommonTextStyles.smallBody.copyWith(
-                              color: AppColors.textColor,
-                            ),
+                          ResponsiveText(
+                            text: 'Pain: ${activity.painScore}/10',
+                            type: AppTextType.smallBody,
+                            maxLines: 1,
+                            //customStyle: TextStyle(color: AppColors.textColor),
                           ),
+                          SizedBox(width: 10),
                         ],
                       ),
                     ),

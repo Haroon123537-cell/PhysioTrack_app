@@ -21,12 +21,12 @@ class NotificationProvider extends ChangeNotifier {
 
   NotificationProvider({
     required this._createNotification,
-    required GetPatientNotifications getPatientNotifications,
+    required this._getPatientNotifications,
     required this._markNotificationAsRead,
     required this._markAllNotificationsAsRead,
     required this._deleteNotification,
     required this._markNotificationAsUnread,
-  }) : _getPatientNotifications = getPatientNotifications;
+  });
 
   List<NotificationEntity> notifications = [];
 

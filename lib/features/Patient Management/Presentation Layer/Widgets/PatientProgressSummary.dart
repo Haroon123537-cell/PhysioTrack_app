@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:physiotrack_app/core/Reusable_widgets/responsive_text.dart';
 import 'package:provider/provider.dart';
 
 import 'package:physiotrack_app/core/theme/app_colors.dart';
@@ -73,7 +74,12 @@ class PatientProgressSummary extends StatelessWidget {
 
         if (planProvider.patientPlansErrorMessage != null ||
             activityProvider.errorMessage != null) {
-          return const Center(child: Text('Unable to load patient progress.'));
+          return Center(
+            child: ResponsiveText(
+              text: 'Unable to load patient progress.',
+              type: AppTextType.body,
+            ),
+          );
         }
 
         final activePlans = planProvider.patientPlans
@@ -81,8 +87,11 @@ class PatientProgressSummary extends StatelessWidget {
             .toList();
 
         if (activePlans.isEmpty) {
-          return const Center(
-            child: Text('No active rehabilitation plan found.'),
+          return Center(
+            child: ResponsiveText(
+              text: 'No active rehabilitation plan found.',
+              type: AppTextType.body,
+            ),
           );
         }
 

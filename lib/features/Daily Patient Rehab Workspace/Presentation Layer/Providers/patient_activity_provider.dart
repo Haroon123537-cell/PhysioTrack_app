@@ -15,9 +15,9 @@ class PatientActivityProvider extends ChangeNotifier {
 
   PatientActivityProvider({
     required this._submitPatientActivities,
-    required GetPatientActivities getPatientActivities,
+    required this._getPatientActivities,
     required this._getPhysiotherapistPatientActivities,
-  }) : _getPatientActivities = getPatientActivities;
+  });
 
   List<PatientActivityEntity> patientActivities = [];
 
@@ -55,12 +55,27 @@ class PatientActivityProvider extends ChangeNotifier {
 
     _subscription = _getPatientActivities(patientId).listen(
       (activities) {
+        debugPrint('========== PATIENT ACTIVITY DEBUG ==========');
+        debugPrint('Patient ID: $patientId');
+        debugPrint('Activities received: ${activities.length}');
+
+        for (final activity in activities) {
+          debugPrint('Exercise: ${activity.exerciseName}');
+          debugPrint('Completed: ${activity.isCompleted}');
+          debugPrint('Pain Score: ${activity.painScore}');
+          debugPrint('Completed At: ${activity.completedAt}');
+        }
+
+        debugPrint('============================================');
+
         patientActivities = activities;
         isLoading = false;
         errorMessage = null;
         notifyListeners();
       },
       onError: (error) {
+        debugPrint('PATIENT ACTIVITY STREAM ERROR: $error');
+
         errorMessage = error.toString();
         isLoading = false;
         notifyListeners();

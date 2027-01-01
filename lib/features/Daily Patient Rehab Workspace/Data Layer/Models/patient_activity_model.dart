@@ -26,7 +26,9 @@ class PatientActivityModel extends PatientActivityEntity {
       exerciseId: map['exerciseId'] ?? '',
       exerciseName: map['exerciseName'] ?? '',
       isCompleted: map['isCompleted'] ?? false,
-      completedAt: (map['completedAt'] as Timestamp).toDate(),
+      completedAt: map['completedAt'] is Timestamp
+          ? (map['completedAt'] as Timestamp).toDate()
+          : DateTime.now(),
       difficulty: ExerciseDifficulty.values.firstWhere(
         (value) => value.name == map['difficulty'],
         orElse: () => ExerciseDifficulty.easy,
